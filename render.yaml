@@ -1,0 +1,28 @@
+# Render Blueprint. A persistent disk keeps the SQLite database and uploaded photos across deploys (needs a paid plan).
+services:
+  - type: web
+    name: jeyam-marachekku-oils
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: node scripts/start.mjs
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 22.13.1
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATABASE_PATH
+        value: /var/data/jeyam.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads/products
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+    disk:
+      name: jeyam-data
+      mountPath: /var/data
+      sizeGB: 1
