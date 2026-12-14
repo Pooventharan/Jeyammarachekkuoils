@@ -1,0 +1,38 @@
+---
+import '../styles/global.css';
+interface Props { title: string; active?: 'dashboard' | 'orders' | 'products' | 'customers'; flash?: { t: 'ok' | 'err'; m: string } | null; bare?: boolean }
+const { title, active, flash, bare = false } = Astro.props;
+const nav = [['dashboard', '/admin', 'Dashboard'], ['orders', '/admin/orders', 'Orders'], ['products', '/admin/products', 'Products'], ['customers', '/admin/customers', 'Customers']] as const;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Madurai:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet" />
+    <title>{title} · Admin · Jeyam Marachekku Oils</title>
+  </head>
+  <body class="min-h-dvh overflow-x-hidden">
+    {!bare && (
+      <header class="bg-wood-900 text-cream-50">
+        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 px-4">
+          <a href="/admin" class="flex min-h-11 items-center font-display text-lg">Jeyam Admin</a>
+          <form method="post" action="/api/admin/logout"><button class="min-h-11 px-3 underline" type="submit">Log out</button></form>
+        </div>
+        <nav aria-label="Admin" class="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 pb-2">
+          {nav.map(([key, href, label]) => (
+            <a href={href} aria-current={active === key ? 'page' : undefined}
+               class:list={['flex min-h-11 items-center rounded-(--radius-press) px-3 font-semibold', active === key ? 'bg-cream-100 text-wood-900' : 'text-cream-50 hover:bg-wood-800']}>{label}</a>
+          ))}
+        </nav>
+      </header>
+    )}
+    <main class="mx-auto max-w-5xl px-4 py-6">
+      {flash && <p role={flash.t === 'err' ? 'alert' : 'status'} class:list={['mb-5 rounded-(--radius-press) px-4 py-3 font-semibold', flash.t === 'err' ? 'bg-[#f6dcd8] text-danger' : 'bg-wood-100 text-wood-900']}>{flash.m}</p>}
+      <slot />
+    </main>
+  </body>
+</html>

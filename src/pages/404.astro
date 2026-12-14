@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { translator } from '../i18n';
+const t = translator(Astro.locals.lang);
+Astro.response.status = 404;
+---
+<Base title={t('notFoundTitle')}>
+  <div class="mx-auto max-w-2xl px-4 py-20">
+    <h1 class="text-3xl">{t('notFoundH')}</h1>
+    <p class="mt-3 text-earth-700">{t('notFoundP')}</p>
+    <a href="/" class="btn btn-primary mt-6">{t('seeAllOils')}</a>
+  </div>
+</Base>

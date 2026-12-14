@@ -1,0 +1,174 @@
+---
+import Base from '../layouts/Base.astro';
+import { listProducts } from '../lib/catalog';
+import { translator } from '../i18n';
+
+const lang = Astro.locals.lang;
+const t = translator(lang);
+
+// Fresh prices from the database, so the review never relies on prices saved in the browser.
+const packs: Record<number, { name: string; nameTa: string | null; label: string; pricePaise: number }> = {};
+for (const p of listProducts()) for (const k of p.packs) packs[k.id] = { name: p.name, nameTa: p.nameTa, label: k.label, pricePaise: k.pricePaise };
+const catalog = JSON.stringify(packs).replace(/</g, '\\u003c');
+---
+<Base title={t('checkoutTitle')}>
+  <div class="mx-auto max-w-xl px-4 py-8 md:py-12">
+    <h1 class="text-3xl">{t('checkoutH')}</h1>
+
+    <div id="empty" hidden class="mt-6 rounded-(--radius-press) bg-cream-50 p-6 ring-1 ring-earth-300/60">
+      <p class="text-earth-700">{t('cartEmpty')}</p>
+      <a href="/#oils" class="btn btn-primary mt-4">{t('chooseOil')}</a>
+    </div>
+
+    <div id="flow" hidden>
+      <ol class="mt-4 flex gap-2 text-sm" aria-label={t('stepsAria')}>
+        <li id="s1" class="rounded-full bg-wood-800 px-3 py-1 text-cream-50" aria-current="step">{t('step1')}</li>
+        <li id="s2" class="rounded-full bg-cream-200 px-3 py-1 text-earth-700">{t('step2')}</li>
+      </ol>
+
+      <section aria-labelledby="order-h" class="mt-5 rounded-(--radius-press) bg-cream-50 px-4 pb-4 pt-2 ring-1 ring-earth-300/60">
+        <div class="flex items-center justify-between">
+          <h2 id="order-h" class="text-lg">{t('yourOrder')}</h2>
+          <button id="edit-cart" type="button" class="flex min-h-11 items-center px-2 text-sm text-earth-700 underline">{t('editCart')}</button>
+        </div>
+        <ul id="lines" class="divide-y divide-earth-300/50"></ul>
+        <p class="mt-3 flex items-baseline justify-between border-t border-earth-300/60 pt-3"><span>{t('total')}</span><strong id="total" class="font-display text-3xl text-wood-900"></strong></p>
+      </section>
+
+      <form id="details" class="mt-6 space-y-5" novalidate>
+        <div>
+          <label for="name" class="mb-1 block font-semibold">{t('yourName')}</label>
+          <input id="name" name="name" type="text" class="field" autocomplete="name" maxlength="60" required aria-describedby="name-err" />
+          <p id="name-err" class="field-error" role="alert" hidden></p>
+        </div>
+        <div>
+          <label for="mobile" class="mb-1 block font-semibold">{t('mobileNumber')}</label>
+          <input id="mobile" name="mobile" type="tel" inputmode="numeric" class="field" autocomplete="tel-national" maxlength="17" placeholder={t('mobilePlaceholder')} required aria-describedby="mobile-hint mobile-err" />
+          <p id="mobile-hint" class="mt-1 text-sm text-earth-500">{t('mobileHint')}</p>
+          <p id="mobile-err" class="field-error" role="alert" hidden></p>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg w-full">{t('continue')}</button>
+      </form>
+
+      <section id="review" hidden class="mt-6">
+        <h2 class="text-2xl">{t('checkDetails')}</h2>
+        <dl class="mt-3 rounded-(--radius-press) bg-cream-50 p-4 text-sm ring-1 ring-earth-300/60">
+          <div class="flex justify-between gap-4"><dt class="text-earth-500">{t('name')}</dt><dd id="r-name" class="font-semibold"></dd></div>
+          <div class="mt-1 flex justify-between gap-4"><dt class="text-earth-500">{t('mobile')}</dt><dd id="r-mobile" class="font-semibold"></dd></div>
+        </dl>
+        <p class="mt-3 text-sm text-earth-500">{t('addressNext')}</p>
+        <p id="form-err" class="field-error mt-3" role="alert" hidden></p>
+        <div class="mt-5 flex flex-col gap-3 sm:flex-row">
+          <button id="confirm" type="button" class="btn btn-order btn-lg flex-1">{t('confirmOrder')}</button>
+          <button id="back" type="button" class="btn btn-quiet">{t('changeDetails')}</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script is:inline type="application/json" id="catalog" set:html={catalog}></script>
+  <script>
+    import { getCart, setQty, clearCart } from '../scripts/cart';
+    import { formatPaise } from '../lib/format';
+    import { normalizeMobile } from '../lib/mobile';
+    import { tr, toLang, errorText, packLabel, productName } from '../i18n';
+
+    const lang = toLang(document.documentElement.lang);
+    const catalog: Record<string, { name: string; nameTa: string | null; label: string; pricePaise: number }> = JSON.parse(document.getElementById('catalog')!.textContent!);
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const form = $<HTMLFormElement>('details'), review = $('review'), flow = $('flow'), empty = $('empty');
+    const nameEl = $<HTMLInputElement>('name'), mobileEl = $<HTMLInputElement>('mobile');
+    let mobile = '';
+    const CONTACT_KEY = 'jm_contact_v1';
+
+    // Repeat customers: remember name and number on this device only, so the next order is two taps.
+    try {
+      const saved = JSON.parse(localStorage.getItem(CONTACT_KEY) ?? 'null');
+      if (saved && typeof saved.name === 'string' && typeof saved.mobile === 'string') { nameEl.value = saved.name.slice(0, 60); mobileEl.value = saved.mobile.slice(0, 17); }
+    } catch { /* ignore */ }
+
+    // Drop anything no longer on sale; use today's prices.
+    function liveItems() {
+      const items = getCart().filter((i) => catalog[i.packId]);
+      for (const i of getCart()) if (!catalog[i.packId]) setQty(i.packId, 0);
+      return items.map((i) => ({ ...i, ...catalog[i.packId] }));
+    }
+
+    function renderSummary() {
+      const items = liveItems();
+      const list = $('lines'); list.replaceChildren();
+      for (const i of items) {
+        const li = document.createElement('li'); li.className = 'flex items-baseline justify-between gap-3 py-2.5';
+        const l = document.createElement('span'); l.textContent = `${productName(lang, i)} · ${packLabel(lang, i.label)} × ${i.qty}`;
+        const r = document.createElement('span'); r.className = 'font-semibold'; r.textContent = formatPaise(i.pricePaise * i.qty);
+        li.append(l, r); list.appendChild(li);
+      }
+      $('total').textContent = formatPaise(items.reduce((n, i) => n + i.pricePaise * i.qty, 0));
+    }
+
+    function show() {
+      const items = liveItems();
+      empty.hidden = items.length > 0; flow.hidden = items.length === 0;
+      renderSummary();
+    }
+
+    $('edit-cart').addEventListener('click', () => window.dispatchEvent(new CustomEvent('cart:open')));
+    let placed = false; // after a confirmed order the cart empties; skip the empty-cart flash before the redirect
+    window.addEventListener('cart:change', () => { if (!placed) show(); });
+
+    function fieldError(input: HTMLInputElement, id: string, msg: string) {
+      const p = $(id); p.textContent = msg; p.hidden = !msg;
+      if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+    }
+
+    function step(n: 1 | 2) {
+      form.hidden = n === 2; review.hidden = n === 1;
+      $('s1').className = `rounded-full px-3 py-1 ${n === 1 ? 'bg-wood-800 text-cream-50' : 'bg-cream-200 text-earth-700'}`;
+      $('s2').className = `rounded-full px-3 py-1 ${n === 2 ? 'bg-wood-800 text-cream-50' : 'bg-cream-200 text-earth-700'}`;
+      $('s1').toggleAttribute('aria-current', n === 1); $('s2').toggleAttribute('aria-current', n === 2);
+      window.scrollTo({ top: 0 });
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = nameEl.value.trim().replace(/\s+/g, ' ');
+      const m = normalizeMobile(mobileEl.value);
+      fieldError(nameEl, 'name-err', name.length < 2 ? tr(lang, 'errName') : '');
+      fieldError(mobileEl, 'mobile-err', m ? '' : tr(lang, 'errMobile'));
+      if (name.length < 2) return nameEl.focus();
+      if (!m) return mobileEl.focus();
+      mobile = m; nameEl.value = name;
+
+      if (liveItems().length === 0) return show();
+      $('r-name').textContent = name; $('r-mobile').textContent = `${m.slice(0, 5)} ${m.slice(5)}`;
+      $('form-err').hidden = true;
+      step(2);
+    });
+
+    $('back').addEventListener('click', () => step(1));
+
+    $('confirm').addEventListener('click', async () => {
+      const btn = $<HTMLButtonElement>('confirm'), err = $('form-err');
+      const items = liveItems();
+      if (items.length === 0) return show();
+      btn.disabled = true; btn.textContent = tr(lang, 'placing'); err.hidden = true;
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: nameEl.value, mobile, items: items.map((i) => ({ packId: i.packId, qty: i.qty })) }),
+        });
+        const data = await res.json();
+        if (res.status === 201) { try { localStorage.setItem(CONTACT_KEY, JSON.stringify({ name: nameEl.value, mobile: mobileEl.value })); } catch { /* ignore */ } placed = true; clearCart(); location.assign(`/order/${data.orderNumber}`); return; }
+        if (res.status === 409 && Array.isArray(data.unavailablePackIds)) for (const id of data.unavailablePackIds) setQty(id, 0);
+        err.textContent = errorText(lang, data.error, data.message ?? tr(lang, 'errPlace'));
+        err.hidden = false;
+        if (res.status === 400 || res.status === 409) { show(); if (!review.hidden && res.status === 409) step(1); }
+      } catch {
+        err.textContent = tr(lang, 'errOffline'); err.hidden = false;
+      }
+      btn.disabled = false; btn.textContent = tr(lang, 'confirmOrder');
+    });
+
+    show();
+  </script>
+</Base>

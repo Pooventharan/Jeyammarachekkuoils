@@ -1,0 +1,32 @@
+{
+  "name": "jeyam-marachekku-oils",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "start": "node ./dist/server/entry.mjs",
+    "check": "astro check",
+    "db:init": "node scripts/init-db.mjs",
+    "db:seed": "node scripts/seed.mjs",
+    "test": "node scripts/run-tests.mjs",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "^10.1.4",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^6.4.8",
+    "better-sqlite3": "^12.11.1",
+    "sharp": "^0.34.5",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/better-sqlite3": "^9.6.0",
+    "typescript": "^6.0.3"
+  }
+}

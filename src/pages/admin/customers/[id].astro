@@ -1,0 +1,27 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import StatusBadge from '../../../components/StatusBadge.astro';
+import { getCustomer } from '../../../lib/admin';
+import { takeFlash } from '../../../lib/admin-http';
+import { formatPaise, formatDate, formatMobile } from '../../../lib/format';
+const id = Number(Astro.params.id);
+const c = Number.isInteger(id) ? getCustomer(id) : undefined;
+if (!c) return Astro.rewrite('/404');
+const flash = takeFlash(Astro.cookies);
+const spent = c.orders.filter((o) => o.status !== 'Cancelled').reduce((n, o) => n + o.total_paise, 0);
+---
+<Admin title={c.name} active="customers" flash={flash}>
+  <a href="/admin/customers" class="inline-flex min-h-11 items-center underline">All customers</a>
+  <h1 class="text-3xl">{c.name}</h1>
+  <p class="mt-1 text-earth-700">{formatMobile(c.mobile)} · customer since {formatDate(c.created_at)} · {c.orders.length} {c.orders.length === 1 ? 'order' : 'orders'} · {formatPaise(spent)} spent</p>
+  <p class="mt-1 text-sm text-earth-500">Order history is read-only. Each order keeps the name and address it was placed with.</p>
+  <ul class="mt-4 card divide-y divide-earth-300/50">
+    {c.orders.map((o) => (
+      <li><a href={`/admin/orders/${o.order_number}`} class="flex min-h-14 flex-wrap items-center justify-between gap-2 px-4 py-2 hover:bg-cream-100">
+        <span><strong>{o.order_number}</strong><span class="block text-sm text-earth-700">{formatDate(o.created_at)} · as “{o.customer_name}”</span>
+          <span class="block text-sm text-earth-700">{o.delivery_address ?? 'No delivery address'}</span></span>
+        <span class="flex items-center gap-3"><StatusBadge status={o.status} /><strong>{formatPaise(o.total_paise)}</strong></span>
+      </a></li>
+    ))}
+  </ul>
+</Admin>

@@ -1,0 +1,61 @@
+---
+import type { Product } from '../lib/catalog';
+import { formatPaise } from '../lib/format';
+import Bottle from './Bottle.astro';
+import { tr, packLabel, productName, productAltName } from '../i18n';
+interface Props { product: Product }
+const { product } = Astro.props;
+const lang = Astro.locals.lang;
+const name = productName(lang, product), alt = productAltName(lang, product);
+const href = `/products/${product.slug}`;
+const selectId = `pack-${product.id}`;
+---
+<!-- Every card is the same height: square photo, two-line name slot, controls pinned to the bottom. -->
+<article data-quick data-slug={product.slug} data-name={product.name} data-name-ta={product.nameTa ?? undefined} class="flex h-full flex-col overflow-hidden rounded-(--radius-press) bg-cream-50 shadow-warm ring-1 ring-earth-300/60">
+  <a href={href} class="block aspect-square shrink-0 overflow-hidden" tabindex="-1" aria-hidden="true">
+    {product.imagePath
+      ? <img src={product.imagePath} alt="" width="400" height="400" loading="lazy" class="h-full w-full object-cover" />
+      : <Bottle slug={product.slug} />}
+  </a>
+  <div class="flex flex-1 flex-col p-2.5 md:p-4">
+    <h3 class:list={['line-clamp-2 min-h-[2.7em] leading-[1.35] [overflow-wrap:anywhere] md:text-xl md:leading-[1.35]', lang === 'ta' ? 'font-sans text-[0.875rem] font-semibold md:font-display md:font-normal' : 'text-base']}><a href={href} class="hover:underline" lang={lang === 'ta' && product.nameTa ? 'ta' : undefined}>{name}</a></h3>
+    <p lang={lang === 'ta' ? 'en' : 'ta'} class="mt-1 min-h-5 truncate text-sm text-earth-500">{alt}</p>
+
+    <div class="mt-auto pt-3">
+      <p class="font-display text-xl text-wood-900 md:text-2xl" data-price aria-live="polite">{formatPaise(product.packs[0].pricePaise)}</p>
+      <label for={selectId} class="sr-only">{tr(lang, 'packSizeFor', { name })}</label>
+      <select id={selectId} class="field mt-1 min-h-11 px-2 text-sm md:text-base" data-pack>
+        {product.packs.map((p) => <option value={p.id} data-label={p.label} data-label-shown={packLabel(lang, p.label)} data-price={p.pricePaise}>{packLabel(lang, p.label)} · {formatPaise(p.pricePaise)}</option>)}
+      </select>
+      <button type="button" class="btn btn-primary mt-2 w-full px-2" data-add>{tr(lang, 'addToCart')}</button>
+    </div>
+  </div>
+</article>
+
+<script>
+  import { addItem } from '../scripts/cart';
+  import { formatPaise } from '../lib/format';
+  import { tr, toLang, productName } from '../i18n';
+
+  const lang = toLang(document.documentElement.lang);
+  document.querySelectorAll<HTMLElement>('[data-quick]').forEach((card) => {
+    const select = card.querySelector<HTMLSelectElement>('[data-pack]')!;
+    const price = card.querySelector<HTMLElement>('[data-price]')!;
+    const button = card.querySelector<HTMLButtonElement>('[data-add]')!;
+    let timer: number | undefined;
+
+    const sync = () => { price.textContent = formatPaise(Number(select.selectedOptions[0].dataset.price)); };
+    select.addEventListener('change', sync);
+    sync();
+
+    button.addEventListener('click', () => {
+      const o = select.selectedOptions[0];
+      addItem({ packId: Number(o.value), slug: card.dataset.slug!, name: card.dataset.name!, nameTa: card.dataset.nameTa, label: o.dataset.label!, pricePaise: Number(o.dataset.price) });
+      // Confirm on the button itself so browsing is not interrupted; the cart bar and header badge update too.
+      button.textContent = tr(lang, 'added');
+      button.setAttribute('aria-label', tr(lang, 'addedAria', { item: `${productName(lang, { name: card.dataset.name!, nameTa: card.dataset.nameTa })} ${o.dataset.labelShown}` }));
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { button.textContent = tr(lang, 'addToCart'); button.removeAttribute('aria-label'); }, 1600);
+    });
+  });
+</script>

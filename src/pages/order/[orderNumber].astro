@@ -1,0 +1,114 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getDb } from '../../lib/db';
+import { getOrder, CLOSED_STATUSES } from '../../lib/orders';
+import { formatPaise } from '../../lib/format';
+import { translator, statusLabel, packLabel } from '../../i18n';
+
+const lang = Astro.locals.lang;
+const t = translator(lang);
+
+const order = getOrder(getDb(), Astro.params.orderNumber ?? '');
+if (!order) return Astro.rewrite('/404');
+const closed = CLOSED_STATUSES.includes(order.status);
+const hasAddress = !!order.deliveryAddress;
+const mobile = `${order.customerMobile.slice(0, 5)} ${order.customerMobile.slice(5)}`;
+---
+<Base title={t('orderTitle', { no: order.orderNumber })}>
+  <div class="mx-auto max-w-xl px-4 py-8 md:py-12" data-order={order.orderNumber}>
+    <div class="rounded-(--radius-press) bg-wood-900 p-5 text-cream-50">
+      <h1 class="text-2xl text-cream-50">{order.status === 'Cancelled' ? t('orderCancelled') : t('orderConfirmed')}</h1>
+      <p class="mt-1 text-cream-200">{t('thanks', { name: order.customerName, mobile })}</p>
+      <p class="mt-3 text-sm text-cream-200">{t('orderNumber')}</p>
+      <p class="font-display text-2xl tracking-wide text-gold-400">{order.orderNumber}</p>
+      <p class="mt-2 text-sm text-cream-200">{t('saveNote')}</p>
+    </div>
+
+    <p class="mt-5 flex items-center gap-2"><span class="text-earth-500">{t('status')}</span><span class="rounded-full bg-gold-200 px-3 py-0.5 font-semibold text-earth-900">{statusLabel(lang, order.status)}</span></p>
+
+    <h2 class="mt-6 text-xl">{t('items')}</h2>
+    <ul class="mt-2 divide-y divide-earth-300/50 rounded-(--radius-press) bg-cream-50 px-4 ring-1 ring-earth-300/60">
+      {order.items.map((i) => (
+        <li class="flex items-baseline justify-between gap-3 py-3">
+          <span>{lang === 'ta' && i.productNameTa ? i.productNameTa : i.productName} · {packLabel(lang, i.packLabel)} × {i.quantity}</span>
+          <span class="font-semibold">{formatPaise(i.lineTotalPaise)}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-3 flex items-baseline justify-between"><span>{t('total')}</span><strong class="font-display text-3xl text-wood-900">{formatPaise(order.totalPaise)}</strong></p>
+
+    <div class="grain-rule my-8" role="presentation"></div>
+
+    <h2 class="text-xl">{t('deliveryDetails')}</h2>
+
+    {closed && (
+      <div>
+        <p class="mt-2 text-earth-700">{t('locked', { status: lang === 'ta' ? statusLabel(lang, order.status) : order.status.toLowerCase() })}</p>
+        {hasAddress && <p class="mt-3 whitespace-pre-line rounded-(--radius-press) bg-cream-50 p-4 ring-1 ring-earth-300/60">{order.deliveryAddress}</p>}
+      </div>
+    )}
+
+    {!closed && (
+      <div>
+        <p id="saved-note" class:list={['mt-2 text-sm', hasAddress ? 'text-success' : 'text-earth-700']} role="status">
+          {hasAddress ? t('deliverySaved') : t('deliveryAdd')}
+        </p>
+        <form id="delivery" class="mt-4 space-y-4" novalidate>
+          <div>
+            <label for="address" class="mb-1 block font-semibold">{t('fullAddress')}</label>
+            <textarea id="address" name="address" class="field" maxlength="300" required aria-describedby="address-err" placeholder={t('addressPlaceholder')}>{order.deliveryAddress ?? ''}</textarea>
+            <p id="address-err" class="field-error" role="alert" hidden></p>
+          </div>
+          <div>
+            <label for="landmark" class="mb-1 block font-semibold">{t('landmark')} <span class="font-normal text-earth-500">{t('optional')}</span></label>
+            <input id="landmark" name="landmark" type="text" class="field" maxlength="100" value={order.deliveryLandmark ?? ''} />
+          </div>
+          <div>
+            <label for="instructions" class="mb-1 block font-semibold">{t('instructions')} <span class="font-normal text-earth-500">{t('optional')}</span></label>
+            <textarea id="instructions" name="instructions" class="field" maxlength="300" style="min-height:4.5rem">{order.deliveryInstructions ?? ''}</textarea>
+          </div>
+          <p id="delivery-err" class="field-error" role="alert" hidden></p>
+          <button id="save" type="submit" class="btn btn-primary w-full">{hasAddress ? t('updateDelivery') : t('saveDelivery')}</button>
+        </form>
+      </div>
+    )}
+
+    <a href="/" class="btn btn-quiet mt-8">{t('backToShop')}</a>
+  </div>
+
+  <script>
+    import { tr, toLang, errorText } from '../../i18n';
+    const lang = toLang(document.documentElement.lang);
+    const root = document.querySelector<HTMLElement>('[data-order]')!;
+    const form = document.getElementById('delivery') as HTMLFormElement | null;
+    if (form) {
+      const note = document.getElementById('saved-note')!;
+      const err = document.getElementById('delivery-err')!;
+      const addrErr = document.getElementById('address-err')!;
+      const addr = document.getElementById('address') as HTMLTextAreaElement;
+      const save = document.getElementById('save') as HTMLButtonElement;
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        err.hidden = true; addrErr.hidden = true; addr.removeAttribute('aria-invalid');
+        if (addr.value.trim().length < 10) {
+          addrErr.textContent = tr(lang, 'errAddress'); addrErr.hidden = false;
+          addr.setAttribute('aria-invalid', 'true'); return addr.focus();
+        }
+        const data = new FormData(form);
+        save.disabled = true;
+        try {
+          const res = await fetch(`/api/orders/${root.dataset.order}/delivery`, {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ address: data.get('address'), landmark: data.get('landmark'), instructions: data.get('instructions') }),
+          });
+          const body = await res.json();
+          if (res.ok) {
+            note.textContent = tr(lang, 'deliverySaved');
+            note.className = 'mt-2 text-sm text-success'; save.textContent = tr(lang, 'updateDelivery');
+          } else { err.textContent = errorText(lang, body.error, body.message ?? tr(lang, 'errSave')); err.hidden = false; }
+        } catch { err.textContent = tr(lang, 'errNet'); err.hidden = false; }
+        save.disabled = false;
+      });
+    }
+  </script>
+</Base>

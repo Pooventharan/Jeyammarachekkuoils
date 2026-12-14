@@ -1,0 +1,33 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { listAdminProducts } from '../../../lib/admin';
+import { takeFlash } from '../../../lib/admin-http';
+import { formatPaise } from '../../../lib/format';
+const products = listAdminProducts();
+const flash = takeFlash(Astro.cookies);
+---
+<Admin title="Products" active="products" flash={flash}>
+  <h1 class="text-3xl">Products</h1>
+  <p class="mt-1 text-sm text-earth-500">Products are hidden, not deleted, so past orders always keep their details.</p>
+  <ul class="mt-4 card divide-y divide-earth-300/50">
+    {products.map((p) => (
+      <li><a href={`/admin/products/${p.id}`} class="flex min-h-16 items-center gap-3 px-4 py-2 hover:bg-cream-100">
+        {p.imagePath ? <img src={p.imagePath} alt="" width="56" height="56" class="h-14 w-14 shrink-0 rounded object-cover" /> : <span class="h-14 w-14 shrink-0 rounded bg-cream-200" aria-hidden="true"></span>}
+        <span class="flex-1"><strong>{p.name}</strong><span class="block text-sm text-earth-700">{p.packs.length === 0 ? 'No pack sizes yet' : p.packs.map((k) => `${k.label} ${formatPaise(k.pricePaise)}${k.isActive ? '' : ' (off)'}`).join(' · ')}</span></span>
+        <span class:list={['badge', p.isActive ? 'badge-Confirmed' : 'badge-Cancelled']}>{p.isActive ? 'In shop' : 'Hidden'}</span>
+      </a></li>
+    ))}
+  </ul>
+
+  <section class="card mt-8 p-4">
+    <h2 class="text-xl">Add a product</h2>
+    <form method="post" action="/api/admin/products" enctype="multipart/form-data" class="mt-3 space-y-4">
+      <div><label class="label" for="name">Name</label><input id="name" name="name" class="field" maxlength="80" required /></div>
+      <div><label class="label" for="name_ta">Tamil name <span class="font-normal text-earth-500">(optional)</span></label><input id="name_ta" name="name_ta" lang="ta" class="field" maxlength="80" /></div>
+      <div><label class="label" for="description">Description</label><textarea id="description" name="description" class="field" maxlength="1000"></textarea></div>
+      <div><label class="label" for="description_ta">Tamil description <span class="font-normal text-earth-500">(optional, shown to Tamil visitors)</span></label><textarea id="description_ta" name="description_ta" lang="ta" class="field" maxlength="1000"></textarea></div>
+      <div><label class="label" for="image">Photo <span class="font-normal text-earth-500">(optional, JPEG, PNG or WebP, up to 4 MB)</span></label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="field py-2" /></div>
+      <button class="btn btn-primary" type="submit">Create product</button>
+    </form>
+  </section>
+</Admin>

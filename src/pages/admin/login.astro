@@ -1,0 +1,17 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { takeFlash } from '../../lib/admin-http';
+import { SESSION_COOKIE, verifySession } from '../../lib/auth';
+if (verifySession(Astro.cookies.get(SESSION_COOKIE)?.value)) return Astro.redirect('/admin');
+const flash = takeFlash(Astro.cookies);
+---
+<Admin title="Log in" bare flash={flash}>
+  <div class="mx-auto mt-10 max-w-sm">
+    <h1 class="text-3xl">Admin log in</h1>
+    <form method="post" action="/api/admin/login" class="card mt-5 space-y-4 p-5">
+      <div><label for="username" class="label">Username</label><input id="username" name="username" class="field" autocomplete="username" required /></div>
+      <div><label for="password" class="label">Password</label><input id="password" name="password" type="password" class="field" autocomplete="current-password" required /></div>
+      <button class="btn btn-primary w-full" type="submit">Log in</button>
+    </form>
+  </div>
+</Admin>

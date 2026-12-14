@@ -1,0 +1,166 @@
+---
+import '../styles/global.css';
+import { translator } from '../i18n';
+interface Props { title?: string; description?: string; flush?: boolean }
+const lang = Astro.locals.lang;
+const t = translator(lang);
+const { title = t('brand'), description = t('homeDesc'), flush = false } = Astro.props;
+// Switching language sends the visitor back to the page they are on.
+const here = Astro.url.pathname + Astro.url.search;
+const langs = [['ta', 'தமிழ்'], ['en', 'English']] as const;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#3d2010" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Jeyam Oils" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Madurai:wght@400;500;600;700&family=Young+Serif&family=Noto+Serif+Tamil:wght@500;700&display=swap" rel="stylesheet" />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-dvh overflow-x-hidden">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-cream-50 focus:p-3">{t('skip')}</a>
+    <header class="sticky top-0 z-30 border-b border-gold-500/25 bg-wood-900 text-cream-50">
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-2">
+        <a href="/" class="flex min-h-11 min-w-0 items-center gap-2" aria-label={t('brandAria')}>
+          <svg viewBox="0 0 32 32" class="h-8 w-8" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#d98e1f"/><circle cx="16" cy="16" r="11" fill="none" stroke="#2b1608" stroke-width="1.2"/><circle cx="16" cy="16" r="7" fill="none" stroke="#2b1608" stroke-width="1.2"/><path d="M16 8c3 4 4.5 6 4.5 8.5a4.5 4.5 0 0 1-9 0C11.5 14 13 12 16 8z" fill="#2b1608"/></svg>
+          <span class="font-display text-sm leading-tight sm:text-lg">{t('brand')}</span>
+        </a>
+        <div class="flex items-center gap-1">
+        <a href="/#oils" class="btn btn-order hidden min-h-10 px-4 text-sm sm:inline-flex">{t('order')}</a>
+        <button id="cart-open" type="button" class="relative flex min-h-11 min-w-11 items-center justify-center rounded-(--radius-press) hover:bg-wood-800" aria-label={t('openCart')}>
+          <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.2 11h10.2l2-8H6.3"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>
+          <span id="cart-badge" hidden class="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-gold-500 px-1 text-center text-xs font-bold leading-5 text-wood-950">0</span>
+        </button>
+        <nav aria-label="மொழி / Language" class="ml-1 flex items-center rounded-full bg-wood-950/60 p-0.5 text-xs font-semibold sm:ml-2 sm:text-sm">
+          {langs.map(([code, label]) => (
+            <a href={`/api/lang?to=${code}&next=${encodeURIComponent(here)}`} lang={code} hreflang={code} aria-current={lang === code ? 'true' : undefined} class:list={['flex min-h-9 items-center rounded-full px-2.5 sm:px-3', lang === code ? 'bg-gold-500 text-wood-950' : 'text-cream-200 hover:text-cream-50']}>{label}</a>
+          ))}
+        </nav>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class:list={[!flush && 'pb-16']}><slot /></main>
+
+    <footer class="bg-earth-900 text-cream-200">
+      <div class="mx-auto max-w-5xl px-4 py-10">
+        <p class="font-display text-xl text-cream-50">{t('brand')}</p>
+        <p class="mt-1 text-sm">{t('footerAbout')}</p>
+        <p class="mt-3 text-sm"><a href="/credits" class="inline-flex min-h-11 items-center underline">{t('photoCredits')}</a></p>
+      </div>
+    </footer>
+
+    <dialog id="cart-drawer" aria-labelledby="cart-title" class="m-0 ml-auto h-dvh max-h-dvh w-full max-w-md flex-col bg-cream-50 p-0 text-earth-900 open:flex backdrop:bg-earth-900/50">
+      <div class="flex items-center justify-between border-b border-earth-300/60 px-4 py-2">
+        <h2 id="cart-title" class="text-xl">{t('cartTitle')}</h2>
+        <button id="cart-close" type="button" class="flex min-h-11 min-w-11 items-center justify-center rounded-(--radius-press) hover:bg-cream-200" aria-label={t('closeCart')}>
+          <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <ul id="cart-lines" class="flex-1 divide-y divide-earth-300/50 overflow-y-auto px-4"></ul>
+      <div id="cart-empty" class="flex-1 px-4 py-10"><p class="text-earth-700">{t('cartEmpty')}</p><a href="/#oils" data-close class="btn btn-primary mt-4">{t('chooseOil')}</a></div>
+      <div id="cart-foot" class="border-t border-earth-300/60 p-4" hidden>
+        <p class="flex items-baseline justify-between"><span>{t('total')}</span><strong id="cart-total" class="font-display text-2xl text-wood-900"></strong></p>
+        <a id="cart-checkout" href="/checkout" class="btn btn-order btn-lg mt-3 w-full">{t('checkout')}</a>
+        <button id="cart-continue" type="button" class="btn btn-quiet mt-2 w-full border-0 text-earth-700 underline">{t('continueShopping')}</button>
+      </div>
+    </dialog>
+
+    <script>
+      import { getCart, setQty, cartCount, cartTotal } from '../scripts/cart';
+      import { formatPaise } from '../lib/format';
+      import { tr, toLang, packLabel, productName } from '../i18n';
+
+      const lang = toLang(document.documentElement.lang);
+      const dlg = document.getElementById('cart-drawer') as HTMLDialogElement;
+      const badge = document.getElementById('cart-badge')!;
+      const lines = document.getElementById('cart-lines')!;
+      const empty = document.getElementById('cart-empty')!;
+      const foot = document.getElementById('cart-foot')!;
+      const total = document.getElementById('cart-total')!;
+      const title = document.getElementById('cart-title')!;
+
+      const icon = (d: string) => {
+        const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'h-5 w-5');
+        s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round');
+        s.setAttribute('aria-hidden', 'true');
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.appendChild(p);
+        return s;
+      };
+      const stepBtn = (label: string, d: string, onClick: () => void) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('aria-label', label);
+        b.className = 'flex min-h-11 min-w-11 items-center justify-center rounded-(--radius-press) hover:bg-cream-200';
+        b.appendChild(icon(d)); b.addEventListener('click', onClick);
+        return b;
+      };
+
+      function render() {
+        const items = getCart();
+        const n = cartCount(items);
+        badge.textContent = String(n); badge.hidden = n === 0;
+        title.textContent = n > 0 ? tr(lang, 'cartTitleN', { n }) : tr(lang, 'cartTitle');
+        lines.replaceChildren();
+        for (const i of items) {
+          const li = document.createElement('li');
+          li.className = 'py-3';
+          const top = document.createElement('div');
+          top.className = 'flex items-baseline justify-between gap-3';
+          const name = document.createElement('span'); name.className = 'font-semibold'; const shown = `${productName(lang, i)} · ${packLabel(lang, i.label)}`;
+          name.textContent = shown;
+          const price = document.createElement('span'); price.className = 'text-wood-800'; price.textContent = formatPaise(i.pricePaise * i.qty);
+          top.append(name, price);
+          const row = document.createElement('div');
+          row.className = 'mt-1 flex items-center justify-between';
+          const unit = document.createElement('span'); unit.className = 'text-sm text-earth-500'; unit.textContent = tr(lang, 'each', { price: formatPaise(i.pricePaise) });
+          const qty = document.createElement('div'); qty.className = 'flex items-center';
+          const q = document.createElement('span'); q.className = 'w-8 text-center font-semibold'; q.textContent = String(i.qty);
+          qty.append(
+            stepBtn(tr(lang, 'decrease', { item: shown }), 'M5 12h14', () => setQty(i.packId, i.qty - 1)), q,
+            stepBtn(tr(lang, 'increase', { item: shown }), 'M12 5v14M5 12h14', () => setQty(i.packId, i.qty + 1)),
+            stepBtn(tr(lang, 'remove', { item: shown }), 'M6 6l12 12M18 6L6 18', () => setQty(i.packId, 0)),
+          );
+          row.append(unit, qty);
+          li.append(top, row); lines.appendChild(li);
+        }
+        empty.hidden = items.length > 0; foot.hidden = items.length === 0;
+        lines.hidden = items.length === 0;
+        total.textContent = formatPaise(cartTotal(items));
+        document.getElementById('cart-checkout')!.textContent = tr(lang, 'checkoutTotal', { total: formatPaise(cartTotal(items)) });
+      }
+
+      const open = () => { if (!dlg.open) dlg.showModal(); };
+      document.getElementById('cart-open')!.addEventListener('click', open);
+      document.getElementById('cart-close')!.addEventListener('click', () => dlg.close());
+      document.getElementById('cart-continue')!.addEventListener('click', () => dlg.close());
+      // Links that stay on the page (or point at the page we are on) just close the drawer.
+      dlg.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest('a');
+        if (!a) return;
+        const here = a.getAttribute('href') === '/checkout' && location.pathname.startsWith('/checkout');
+        if (a.hasAttribute('data-close') || here) { if (here || (location.pathname === '/' && a.getAttribute('href')?.startsWith('/#'))) e.preventDefault(); dlg.close(); if (a.hasAttribute('data-close') && location.pathname === '/') document.getElementById('oils')?.scrollIntoView(); }
+      });
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+      window.addEventListener('cart:change', render);
+      window.addEventListener('cart:open', open);
+      window.addEventListener('storage', render);
+      render();
+    </script>
+    <script>
+      // Production only, so development never serves stale files. The worker never caches customer, order or admin pages.
+      if ('serviceWorker' in navigator && import.meta.env.PROD) {
+        window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}); });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.env
+data/*.db
+data/*.db-*
+public/uploads/products/*
+!public/uploads/products/.gitkeep
+.claude/settings.local.json
+*.log

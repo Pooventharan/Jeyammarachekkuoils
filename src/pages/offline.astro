@@ -1,0 +1,28 @@
+---
+// Standalone page (no scripts, no layout chrome) so the service worker can precache it with just its stylesheet.
+import '../styles/global.css';
+---
+<!doctype html>
+<html lang="ta">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#3d2010" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>You're offline · Jeyam Marachekku Oils</title>
+  </head>
+  <body class="min-h-dvh bg-cream-100">
+    <main class="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-10">
+      <svg viewBox="0 0 32 32" class="h-14 w-14" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#d98e1f"/><circle cx="16" cy="16" r="11" fill="none" stroke="#2b1608" stroke-width="1.2"/><circle cx="16" cy="16" r="7" fill="none" stroke="#2b1608" stroke-width="1.2"/><path d="M16 8c3 4 4.5 6 4.5 8.5a4.5 4.5 0 0 1-9 0C11.5 14 13 12 16 8z" fill="#2b1608"/></svg>
+      <h1 class="mt-5 text-3xl" lang="ta">இணைய இணைப்பு இல்லை</h1>
+      <p class="mt-3 text-earth-700" lang="ta">இப்போது இணையத்தைத் தொட முடியவில்லை. உங்கள் கூடை இந்தச் சாதனத்தில் சேமிக்கப்பட்டுள்ளது. ஆர்டர், செக்அவுட், நிர்வாகப் பக்கங்களுக்கு இணைப்பு தேவை; அதனால் அவற்றின் பழைய நகல்களைக் காட்டுவதில்லை.</p>
+      <div class="grain-rule my-6" role="presentation"></div>
+      <h2 class="text-2xl" lang="en">You're offline</h2>
+      <p class="mt-3 text-earth-700">We can't reach the internet right now. Your cart is saved on this device.</p>
+      <p class="mt-2 text-earth-700">Orders, checkout and the admin panel need a connection, so we never show you old copies of them.</p>
+      <div class="grain-rule my-6" role="presentation"></div>
+      <a href="/" class="btn btn-primary">மீண்டும் முயற்சிக்க · Try again</a>
+    </main>
+  </body>
+</html>

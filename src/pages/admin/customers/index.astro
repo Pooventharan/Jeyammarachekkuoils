@@ -1,0 +1,32 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { listCustomers } from '../../../lib/admin';
+import { takeFlash } from '../../../lib/admin-http';
+import { formatPaise, formatDate, formatMobile } from '../../../lib/format';
+const q = (Astro.url.searchParams.get('q') ?? '').slice(0, 40);
+const { rows, total, pages, page } = listCustomers(q, Number(Astro.url.searchParams.get('page') ?? 1) || 1);
+const flash = takeFlash(Astro.cookies);
+const link = (p: number) => `/admin/customers?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p) })}`;
+---
+<Admin title="Customers" active="customers" flash={flash}>
+  <h1 class="text-3xl">Customers</h1>
+  <p class="mt-1 text-sm text-earth-500">One record per mobile number. Repeat orders are added to the same customer.</p>
+  <form method="get" class="mt-4 flex flex-col gap-3 sm:flex-row">
+    <input name="q" value={q} class="field flex-1" placeholder="Mobile number or name" aria-label="Search customers" />
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+  <p class="mt-3 text-sm text-earth-700">{total} {total === 1 ? 'customer' : 'customers'}</p>
+  <ul class="mt-2 card divide-y divide-earth-300/50">
+    {rows.length === 0 ? <li class="p-4 text-earth-700">No customers match.</li> : rows.map((c) => (
+      <li><a href={`/admin/customers/${c.id}`} class="flex min-h-14 flex-wrap items-center justify-between gap-2 px-4 py-2 hover:bg-cream-100">
+        <span><strong>{c.name}</strong><span class="block text-sm text-earth-700">{formatMobile(c.mobile)} · last order {formatDate(c.last_order)}</span></span>
+        <span class="text-right"><strong>{c.orders}</strong> {c.orders === 1 ? 'order' : 'orders'}<span class="block text-sm text-earth-700">{formatPaise(c.spent)}</span></span>
+      </a></li>
+    ))}
+  </ul>
+  {pages > 1 && (
+    <nav class="mt-4 flex items-center justify-between" aria-label="Pages">
+      {page > 1 ? <a class="btn btn-quiet" href={link(page - 1)}>Previous</a> : <span />}<span class="text-sm">Page {page} of {pages}</span>{page < pages ? <a class="btn btn-quiet" href={link(page + 1)}>Next</a> : <span />}
+    </nav>
+  )}
+</Admin>

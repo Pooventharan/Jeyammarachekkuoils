@@ -1,0 +1,4 @@
+---
+const { status } = Astro.props as { status: string };
+---
+<span class={`badge badge-${status}`}>{status}</span>

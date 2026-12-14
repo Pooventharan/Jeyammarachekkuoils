@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+/* Jeyam Marachekku Oils — design tokens (see docs/design-system.md) */
+@theme {
+  --color-wood-950: #1c0e05;
+  --color-wood-900: #2b1608;
+  --color-wood-800: #3d2010;
+  --color-wood-700: #54301a;
+  --color-wood-100: #f1e4d3;
+
+  --color-gold-600: #a86a10;
+  --color-gold-500: #d98e1f;
+  --color-gold-400: #efb23d;
+  --color-gold-200: #f8dfa0;
+
+  --color-cream-50: #fffaef;
+  --color-cream-100: #faf1de;
+  --color-cream-200: #f0dfbc;
+
+  --color-earth-900: #2e1a0c;
+  --color-earth-700: #6b4023;
+  --color-earth-500: #94653f;
+  --color-earth-300: #cfa97e;
+
+  --color-clay-700: #7d3519;
+  --color-clay-600: #a64b2a;
+  --color-clay-500: #c2603a;
+  --color-clay-400: #d9805a;
+
+  --color-danger: #9b2c1f;
+  --color-success: #2a5a40;
+
+  --font-display: "Young Serif", "Noto Serif Tamil", Georgia, serif;
+  --font-sans: "Hind Madurai", "Noto Sans Tamil", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-press: 0.375rem;
+  --radius-pill: 999px;
+  --shadow-warm: 0 1px 0 rgb(90 58 34 / 0.08), 0 8px 24px -12px rgb(46 29 16 / 0.35);
+}
+
+@layer base {
+  html { background: var(--color-cream-100); color: var(--color-earth-900); }
+  body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; -webkit-text-size-adjust: 100%; }
+  h1, h2, h3 { font-family: var(--font-display); color: var(--color-wood-900); line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+  /* Tamil letters are taller and need more room than Latin ones. */
+  :lang(ta) { line-height: 1.7; letter-spacing: 0; }
+  :lang(ta) :is(h1, h2, h3), :is(h1, h2, h3):lang(ta) { line-height: 1.4; letter-spacing: 0; }
+  :focus-visible { outline: 3px solid var(--color-gold-500); outline-offset: 2px; }
+  img { max-width: 100%; height: auto; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer components {
+  /* Wood-grain divider: the signature marachekku motif (concentric growth rings). */
+  .grain-rule {
+    height: 10px;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 14px, rgb(90 58 34 / 0.35) 14px 15px, transparent 15px 31px),
+      linear-gradient(var(--color-earth-300), var(--color-earth-300)) center / 100% 1px no-repeat;
+  }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 1.25rem; border-radius: var(--radius-press); font-weight: 600; cursor: pointer; transition: background-color 150ms ease, transform 150ms ease; }
+  .btn-primary { background: var(--color-wood-800); color: var(--color-cream-50); }
+  .btn-primary:hover { background: var(--color-wood-900); }
+  .btn-primary:active { transform: translateY(1px); }
+  /* The main ordering call to action: gold, larger, lifted. */
+  .btn-order { background: linear-gradient(180deg, var(--color-gold-400), var(--color-gold-500)); color: var(--color-wood-950); font-weight: 700; box-shadow: 0 6px 18px -6px rgb(217 142 31 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.35); }
+  .btn-order:hover { background: linear-gradient(180deg, #f3c862, var(--color-gold-400)); }
+  .btn-order:active { transform: translateY(1px); }
+  .btn-lg { min-height: 56px; padding: 0 2rem; font-size: 1.125rem; }
+}
+
+@layer components {
+  .field { display: block; width: 100%; min-height: 48px; padding: 0 0.875rem; border: 2px solid var(--color-earth-300); border-radius: var(--radius-press); background: var(--color-cream-50); color: var(--color-earth-900); font: inherit; }
+  .field:focus-visible { border-color: var(--color-gold-500); }
+  .field[aria-invalid="true"] { border-color: var(--color-danger); }
+  textarea.field { padding-top: 0.625rem; padding-bottom: 0.625rem; min-height: 6rem; }
+  .field-error { margin-top: 0.25rem; font-size: 0.875rem; color: var(--color-danger); }
+  .btn-quiet { background: transparent; color: var(--color-wood-800); border: 2px solid var(--color-wood-800); }
+  .btn[disabled] { opacity: 0.6; cursor: progress; }
+}
+
+@layer components {
+  .card { background: var(--color-cream-50); border-radius: var(--radius-press); box-shadow: var(--shadow-warm); border: 1px solid rgb(196 168 136 / 0.5); }
+  .badge { display: inline-flex; align-items: center; min-height: 1.5rem; padding: 0 0.625rem; border-radius: var(--radius-pill); font-size: 0.8125rem; font-weight: 600; background: var(--color-cream-200); color: var(--color-earth-900); }
+  .badge-Pending { background: var(--color-gold-200); }
+  .badge-Confirmed { background: #cfe3d4; color: var(--color-wood-900); }
+  .badge-Packed { background: #c9dbe0; color: #17323a; }
+  .badge-Dispatched { background: #d9d2ea; color: #2c2548; }
+  .badge-Delivered { background: var(--color-wood-800); color: var(--color-cream-50); }
+  .badge-Cancelled { background: #ecc9c3; color: var(--color-danger); }
+  .btn-sm { min-height: 44px; padding: 0 1rem; }
+  .btn-danger { background: transparent; color: var(--color-danger); border: 2px solid var(--color-danger); }
+  .label { display: block; margin-bottom: 0.25rem; font-weight: 600; font-size: 0.9375rem; }
+}

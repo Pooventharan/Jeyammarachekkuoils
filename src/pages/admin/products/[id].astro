@@ -1,0 +1,63 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { getAdminProduct } from '../../../lib/admin';
+import { takeFlash } from '../../../lib/admin-http';
+const id = Number(Astro.params.id);
+const p = Number.isInteger(id) ? getAdminProduct(id) : undefined;
+if (!p) return Astro.rewrite('/404');
+const flash = takeFlash(Astro.cookies);
+const back = `/admin/products/${p.id}`;
+const rupees = (paise: number) => (paise / 100).toFixed(2).replace(/\.00$/, '');
+---
+<Admin title={p.name} active="products" flash={flash}>
+  <a href="/admin/products" class="inline-flex min-h-11 items-center underline">All products</a>
+  <h1 class="text-3xl">{p.name}</h1>
+  <p class="mt-1 text-sm text-earth-500">Shop address: /products/{p.slug}</p>
+
+  <form method="post" action={`/api/admin/products/${p.id}`} enctype="multipart/form-data" class="card mt-5 space-y-4 p-4">
+    <input type="hidden" name="_back" value={back} />
+    <div><label class="label" for="name">Name</label><input id="name" name="name" class="field" maxlength="80" value={p.name} required /></div>
+    <div><label class="label" for="name_ta">Tamil name</label><input id="name_ta" name="name_ta" lang="ta" class="field" maxlength="80" value={p.nameTa} /></div>
+    <div><label class="label" for="description">Description</label><textarea id="description" name="description" class="field" maxlength="1000">{p.description}</textarea></div>
+      <div><label class="label" for="description_ta">Tamil description <span class="font-normal text-earth-500">(optional, shown to Tamil visitors)</span></label><textarea id="description_ta" name="description_ta" lang="ta" class="field" maxlength="1000">{p.descriptionTa}</textarea></div>
+    <div>
+      <span class="label">Photo</span>
+      {p.imagePath ? <img src={p.imagePath} alt={`Current photo of ${p.name}`} width="160" height="200" class="mb-3 h-40 w-32 rounded object-cover" /> : <p class="mb-2 text-sm text-earth-700">No photo yet.</p>}
+      <label class="label" for="image">{p.imagePath ? 'Replace photo' : 'Upload photo'} <span class="font-normal text-earth-500">(JPEG, PNG or WebP, up to 4 MB)</span></label>
+      <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="field py-2" />
+      {p.imagePath && <label class="mt-3 flex min-h-11 items-center gap-2"><input type="checkbox" name="remove_image" value="1" class="h-5 w-5" /> Remove the current photo</label>}
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div><label class="label" for="sort_order">Display order</label><input id="sort_order" name="sort_order" type="number" min="0" max="9999" class="field" value={p.sortOrder} /></div>
+      <label class="flex min-h-12 items-center gap-2 self-end font-semibold"><input type="checkbox" name="is_active" value="1" checked={p.isActive} class="h-5 w-5" /> Show in the shop</label>
+    </div>
+    <button class="btn btn-primary" type="submit">Save product</button>
+  </form>
+
+  <section class="mt-8">
+    <h2 class="text-2xl">Pack sizes and prices</h2>
+    <p class="mt-1 text-sm text-earth-500">Price changes apply to new orders only. Past orders keep the price they were placed at. Switch a pack off instead of deleting it.</p>
+    <ul class="mt-3 space-y-3">
+      {p.packs.map((k) => (
+        <li class="card p-4">
+          <form method="post" action={`/api/admin/packs/${k.id}`} class="grid gap-3 sm:grid-cols-[1fr_8rem_6rem_auto_auto] sm:items-end">
+            <input type="hidden" name="_back" value={back} />
+            <div><label class="label" for={`l${k.id}`}>Pack</label><input id={`l${k.id}`} name="label" class="field" maxlength="30" value={k.label} required /></div>
+            <div><label class="label" for={`p${k.id}`}>Price (₹)</label><input id={`p${k.id}`} name="price" inputmode="decimal" class="field" value={rupees(k.pricePaise)} required /></div>
+            <div><label class="label" for={`o${k.id}`}>Order</label><input id={`o${k.id}`} name="sort_order" type="number" min="0" max="999" class="field" value={k.sortOrder} /></div>
+            <label class="flex min-h-12 items-center gap-2"><input type="checkbox" name="is_active" value="1" checked={k.isActive} class="h-5 w-5" /> On sale</label>
+            <button class="btn btn-quiet" type="submit">Save</button>
+          </form>
+        </li>
+      ))}
+      {p.packs.length === 0 && <li class="text-earth-700">No pack sizes yet. Add one below.</li>}
+    </ul>
+    <form method="post" action={`/api/admin/products/${p.id}/packs`} class="card mt-4 grid gap-3 p-4 sm:grid-cols-[1fr_8rem_6rem_auto] sm:items-end">
+      <input type="hidden" name="_back" value={back} />
+      <div><label class="label" for="nl">New pack</label><input id="nl" name="label" class="field" maxlength="30" placeholder="e.g. 2 L" required /></div>
+      <div><label class="label" for="np">Price (₹)</label><input id="np" name="price" inputmode="decimal" class="field" required /></div>
+      <div><label class="label" for="no">Order</label><input id="no" name="sort_order" type="number" min="0" max="999" value="0" class="field" /></div>
+      <button class="btn btn-primary" type="submit">Add pack</button>
+    </form>
+  </section>
+</Admin>
