@@ -65,8 +65,8 @@ try {
   console.log('Data and rules');
   const db = new Database(DB, { readonly: true });
   const row = db.prepare("select product_name, pack_label from order_items limit 1").get();
-  ok(row.product_name === 'Groundnut Oil' && !TAMIL.test(row.pack_label), 'the order snapshot keeps the original English name and pack label');
-  ok(db.prepare("select count(*) n from products where description_ta is not null").get().n === 4, 'all four seeded oils have a Tamil description');
+  ok(row.product_name === 'Marachekku Groundnut Oil' && !TAMIL.test(row.pack_label), 'the order snapshot keeps the original English name and pack label');
+  ok(db.prepare("select count(*) n from products where description_ta is not null and is_active = 1").get().n === 4, 'all four oils on sale have a Tamil description');
   db.close();
   r = await get('/'); ok(r.headers.get('cache-control') !== 'no-store', 'language does not turn public pages into no-store');
 

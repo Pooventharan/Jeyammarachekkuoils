@@ -13,9 +13,13 @@
   --color-gold-400: #efb23d;
   --color-gold-200: #f8dfa0;
 
-  --color-cream-50: #fffaef;
-  --color-cream-100: #faf1de;
-  --color-cream-200: #f0dfbc;
+  --color-cream-50: #ffffff;
+  --color-cream-100: #fcf8f2;
+  --color-cream-200: #f6ead9;
+
+  /* Caramel: the colour of headings, buttons and panels. */
+  --color-caramel-700: #76430f;
+  --color-caramel-600: #93581e;
 
   --color-earth-900: #2e1a0c;
   --color-earth-700: #6b4023;
@@ -30,10 +34,11 @@
   --color-danger: #9b2c1f;
   --color-success: #2a5a40;
 
-  --font-display: "Young Serif", "Noto Serif Tamil", Georgia, serif;
-  --font-sans: "Hind Madurai", "Noto Sans Tamil", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter", "Hind Madurai", "Noto Sans Tamil", system-ui, sans-serif;
+  --font-sans: "Inter", "Hind Madurai", "Noto Sans Tamil", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --radius-press: 0.375rem;
+  --radius-press: 0.75rem;
+  --radius-card: 1rem;
   --radius-pill: 999px;
   --shadow-warm: 0 1px 0 rgb(90 58 34 / 0.08), 0 8px 24px -12px rgb(46 29 16 / 0.35);
 }
@@ -41,7 +46,7 @@
 @layer base {
   html { background: var(--color-cream-100); color: var(--color-earth-900); }
   body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; -webkit-text-size-adjust: 100%; }
-  h1, h2, h3 { font-family: var(--font-display); color: var(--color-wood-900); line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+  h1, h2, h3 { font-family: var(--font-display); color: var(--color-caramel-600); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
   /* Tamil letters are taller and need more room than Latin ones. */
   :lang(ta) { line-height: 1.7; letter-spacing: 0; }
   :lang(ta) :is(h1, h2, h3), :is(h1, h2, h3):lang(ta) { line-height: 1.4; letter-spacing: 0; }
@@ -61,12 +66,12 @@
       linear-gradient(var(--color-earth-300), var(--color-earth-300)) center / 100% 1px no-repeat;
   }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 1.25rem; border-radius: var(--radius-press); font-weight: 600; cursor: pointer; transition: background-color 150ms ease, transform 150ms ease; }
-  .btn-primary { background: var(--color-wood-800); color: var(--color-cream-50); }
-  .btn-primary:hover { background: var(--color-wood-900); }
+  .btn-primary { background: var(--color-caramel-600); color: var(--color-cream-50); }
+  .btn-primary:hover { background: var(--color-caramel-700); }
   .btn-primary:active { transform: translateY(1px); }
   /* The main ordering call to action: gold, larger, lifted. */
-  .btn-order { background: linear-gradient(180deg, var(--color-gold-400), var(--color-gold-500)); color: var(--color-wood-950); font-weight: 700; box-shadow: 0 6px 18px -6px rgb(217 142 31 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.35); }
-  .btn-order:hover { background: linear-gradient(180deg, #f3c862, var(--color-gold-400)); }
+  .btn-order { background: var(--color-caramel-600); color: var(--color-cream-50); font-weight: 700; box-shadow: 0 6px 16px -8px rgb(118 67 15 / 0.7); }
+  .btn-order:hover { background: var(--color-caramel-700); }
   .btn-order:active { transform: translateY(1px); }
   .btn-lg { min-height: 56px; padding: 0 2rem; font-size: 1.125rem; }
 }
@@ -82,7 +87,10 @@
 }
 
 @layer components {
-  .card { background: var(--color-cream-50); border-radius: var(--radius-press); box-shadow: var(--shadow-warm); border: 1px solid rgb(196 168 136 / 0.5); }
+  .card { background: var(--color-cream-50); border-radius: var(--radius-press); box-shadow: var(--shadow-warm); border: 1px solid rgb(207 169 126 / 0.35); }
+  .section-title { text-align: center; font-size: 1.625rem; }
+  @media (min-width: 768px) { .section-title { font-size: 2.125rem; } }
+  .section-sub { margin: 0.5rem auto 0; max-width: 40rem; text-align: center; color: var(--color-earth-700); }
   .badge { display: inline-flex; align-items: center; min-height: 1.5rem; padding: 0 0.625rem; border-radius: var(--radius-pill); font-size: 0.8125rem; font-weight: 600; background: var(--color-cream-200); color: var(--color-earth-900); }
   .badge-Pending { background: var(--color-gold-200); }
   .badge-Confirmed { background: #cfe3d4; color: var(--color-wood-900); }

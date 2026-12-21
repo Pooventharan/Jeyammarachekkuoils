@@ -2,7 +2,7 @@
 // Illustrated placeholder shown until the owner uploads a real photo (Phase 4).
 interface Props { slug: string; label?: string }
 const { slug, label = 'மரச்செக்கு' } = Astro.props;
-const tones: Record<string, string> = { 'groundnut-oil': '#d9a441', 'sesame-oil': '#b9751f', 'coconut-oil': '#efe3b8', 'castor-oil': '#c98f3b' };
+const tones: Record<string, string> = { 'groundnut-oil': '#d9a441', 'sesame-oil': '#b9751f', 'coconut-oil': '#efe3b8', 'sesame-oil-palm-jaggery': '#8a4f17' };
 const tone = tones[slug] ?? '#d98e1f';
 ---
 <svg viewBox="0 0 200 250" role="img" aria-label="Bottle of wood-pressed oil" class="h-full w-full">

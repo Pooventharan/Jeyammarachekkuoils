@@ -14,8 +14,8 @@ const name = productName(lang, product), alt = productAltName(lang, product), de
 const notes = guide[lang][product.slug];
 ---
 <Base title={`${name} · ${t('brand')}`} description={desc}>
-  <div class="mx-auto grid max-w-5xl gap-8 px-4 py-8 md:grid-cols-2 md:py-12">
-    <div class="aspect-[4/5] overflow-hidden rounded-(--radius-press) shadow-warm ring-1 ring-earth-300/60">
+  <div class="mx-auto grid max-w-6xl gap-8 px-4 py-8 md:grid-cols-2 md:py-12">
+    <div class="aspect-square self-start overflow-hidden rounded-(--radius-card) shadow-warm ring-1 ring-earth-300/60">
       {product.imagePath
         ? <img src={product.imagePath} alt={name} width="600" height="750" class="h-full w-full object-cover" />
         : <Bottle slug={product.slug} />}
@@ -40,14 +40,14 @@ const notes = guide[lang][product.slug];
           {product.packs.map((p, idx) => (
             <label class="cursor-pointer">
               <input type="radio" name="pack" value={p.id} data-label={p.label} data-label-shown={packLabel(lang, p.label)} data-price={p.pricePaise} checked={idx === 0} class="peer sr-only" />
-              <span class="flex min-h-11 min-w-11 items-center justify-center rounded-(--radius-press) border-2 border-earth-300 bg-cream-50 px-4 font-semibold text-earth-900 peer-checked:border-gold-500 peer-checked:bg-gold-200 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold-500">{packLabel(lang, p.label)}</span>
+              <span class="flex min-h-11 min-w-11 items-center justify-center rounded-(--radius-press) border-2 border-earth-300 bg-cream-50 px-4 font-semibold text-earth-900 peer-checked:border-caramel-600 peer-checked:bg-cream-200 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold-500">{packLabel(lang, p.label)}</span>
             </label>
           ))}
         </div>
       </fieldset>
 
       <p class="mt-6 flex items-baseline gap-2" aria-live="polite">
-        <span id="price" class="font-display text-4xl text-wood-900">{formatPaise(first.pricePaise)}</span>
+        <span id="price" class="text-4xl font-bold text-wood-900">{formatPaise(first.pricePaise)}</span>
         <span class="text-sm text-earth-500">{t('perPack')}</span>
       </p>
 

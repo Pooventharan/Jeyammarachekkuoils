@@ -11,25 +11,25 @@ const href = `/products/${product.slug}`;
 const selectId = `pack-${product.id}`;
 ---
 <!-- Every card is the same height: square photo, two-line name slot, controls pinned to the bottom. -->
-<article data-quick data-slug={product.slug} data-name={product.name} data-name-ta={product.nameTa ?? undefined} class="flex h-full flex-col overflow-hidden rounded-(--radius-press) bg-cream-50 shadow-warm ring-1 ring-earth-300/60">
+<article data-quick data-slug={product.slug} data-name={product.name} data-name-ta={product.nameTa ?? undefined} class="flex h-full flex-col overflow-hidden rounded-(--radius-card) bg-cream-50 shadow-warm ring-1 ring-earth-300/40">
   <a href={href} class="block aspect-square shrink-0 overflow-hidden" tabindex="-1" aria-hidden="true">
     {product.imagePath
       ? <img src={product.imagePath} alt="" width="400" height="400" loading="lazy" class="h-full w-full object-cover" />
       : <Bottle slug={product.slug} />}
   </a>
-  <div class="flex flex-1 flex-col p-2.5 md:p-4">
-    <h3 class:list={['line-clamp-2 min-h-[2.7em] leading-[1.35] [overflow-wrap:anywhere] md:text-xl md:leading-[1.35]', lang === 'ta' ? 'font-sans text-[0.875rem] font-semibold md:font-display md:font-normal' : 'text-base']}><a href={href} class="hover:underline" lang={lang === 'ta' && product.nameTa ? 'ta' : undefined}>{name}</a></h3>
-    <p lang={lang === 'ta' ? 'en' : 'ta'} class="mt-1 min-h-5 truncate text-sm text-earth-500">{alt}</p>
+  <div class="flex flex-1 flex-col px-2.5 pt-2.5 md:px-4 md:pt-3">
+    <h3 class:list={['line-clamp-4 min-h-[4em] md:min-h-[2.7em] leading-[1.35] [overflow-wrap:anywhere] text-earth-900 md:text-lg md:leading-[1.35]', lang === 'ta' ? 'text-[0.875rem] font-semibold' : 'text-base font-semibold']}><a href={href} class="hover:underline" lang={lang === 'ta' && product.nameTa ? 'ta' : undefined}>{name}</a></h3>
+    <p lang={lang === 'ta' ? 'en' : 'ta'} class="mt-1 line-clamp-3 min-h-10 text-xs leading-snug text-earth-500 md:text-sm">{alt}</p>
 
-    <div class="mt-auto pt-3">
-      <p class="font-display text-xl text-wood-900 md:text-2xl" data-price aria-live="polite">{formatPaise(product.packs[0].pricePaise)}</p>
+    <div class="mt-auto pb-3 pt-2">
+      <p class="text-xl font-bold text-wood-900" data-price aria-live="polite">{formatPaise(product.packs[0].pricePaise)}</p>
       <label for={selectId} class="sr-only">{tr(lang, 'packSizeFor', { name })}</label>
-      <select id={selectId} class="field mt-1 min-h-11 px-2 text-sm md:text-base" data-pack>
+      <select id={selectId} class="field mt-1 min-h-11 px-1 text-xs md:px-2 md:text-base" data-pack>
         {product.packs.map((p) => <option value={p.id} data-label={p.label} data-label-shown={packLabel(lang, p.label)} data-price={p.pricePaise}>{packLabel(lang, p.label)} · {formatPaise(p.pricePaise)}</option>)}
       </select>
-      <button type="button" class="btn btn-primary mt-2 w-full px-2" data-add>{tr(lang, 'addToCart')}</button>
     </div>
   </div>
+  <button type="button" class="btn btn-primary min-h-12 w-full rounded-none px-2" data-add>{tr(lang, 'addToCart')}</button>
 </article>
 
 <script>

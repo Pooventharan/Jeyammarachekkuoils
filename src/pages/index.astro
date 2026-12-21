@@ -23,197 +23,232 @@ const woodPoints = [t('w1'), t('w2'), t('w3'), t('w4')];
 const fastPoints = [t('f1'), t('f2'), t('f3'), t('f4')];
 
 const check = 'M5 12.5l4.5 4.5L19 7.5';
+const icons = [
+  'M12 21v-8M12 13c0-4 3-6 8-6 0 4-3 6-8 6zM12 15c0-3-2.500-5-7-5 0 3 2.500 5 7 5z', // seed
+  'M5 13h14l-2 8H7l-2-8zM12 13L17 3M15 3h4', // press
+  'M10 3h4M10.500 3v4L8 10v11h8V10l-2.500-3V3M8 14h8', // bottle
+  'M4 9l8-5 8 5v11H4V9zM9 20v-6h6v6', // home
+];
+
 ---
 <Base flush title={t('homeTitle')} description={t('homeDesc')}>
-  <!-- Hero -->
-  <section class="hero relative isolate overflow-hidden bg-wood-950 text-cream-50">
-    <img src="/images/hero-wood.webp" alt={t('heroAlt')} width="1600" height="1062" fetchpriority="high" class="hero-photo absolute inset-0 -z-20 h-full w-full -scale-x-100 object-cover object-[center_72%]" />
-    <div class="hero-shade absolute inset-0 -z-10"></div>
-    <div class="mx-auto max-w-5xl px-4 pb-16 pt-14 md:pb-28 md:pt-28">
-      <div class="max-w-xl">
-        <p lang="ta" class="font-display text-xl text-gold-400">மரச்செக்கு எண்ணெய்</p>
-        <h1 class:list={['mt-3 text-cream-50', lang === 'ta' ? 'text-3xl md:text-5xl' : 'text-4xl md:text-6xl']}>{t('heroH')}</h1>
-        <p class="mt-5 max-w-lg text-lg text-cream-100">{t('heroP')}</p>
-        <div class="mt-7 flex flex-wrap items-center gap-3">
+  <!-- Category circles -->
+  <nav aria-label={t('categories')} class="mx-auto max-w-6xl overflow-x-auto px-4 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <ul class="mx-auto flex w-max gap-2 md:gap-6">
+      {[
+        ...products.map((p) => ({ href: `/products/${p.slug}`, label: productName(lang, p).replace(/^(Marachekku|மரச்செக்கு) /, ''), img: p.imagePath })),
+        { href: '#oils', label: t('allOils'), img: '/images/bottle-table.webp' },
+        { href: '#bulk', label: t('navBulk'), img: '/images/peanuts-pile.webp' },
+      ].map((c) => (
+        <li class="w-24 md:w-28">
+          <a href={c.href} class="group flex flex-col items-center gap-2 text-center">
+            <span class="flex h-18 w-18 items-center justify-center overflow-hidden rounded-full bg-caramel-600 p-0.5 ring-2 ring-transparent group-hover:ring-gold-500 md:h-22 md:w-22">
+              {c.img && <img src={c.img} alt="" width="96" height="96" class="h-full w-full rounded-full object-cover" />}
+            </span>
+            <span class="text-[0.6875rem] font-medium leading-snug text-earth-900 md:text-sm">{c.label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <!-- Banners -->
+  <section class="mx-auto grid max-w-6xl gap-3 px-4 pt-5 md:grid-cols-[2fr_1fr] md:gap-4">
+    <div class="hero relative isolate flex min-h-[26rem] items-end overflow-hidden rounded-(--radius-card) bg-wood-950 text-cream-50 md:row-span-2 md:items-center">
+      <img src="/images/hero-wood.webp" alt={t('heroAlt')} width="1600" height="1062" fetchpriority="high" class="hero-photo absolute inset-0 -z-20 h-full w-full -scale-x-100 object-cover object-[center_72%]" />
+      <div class="hero-shade absolute inset-0 -z-10"></div>
+      <div class="max-w-lg p-5 md:p-9">
+        <p lang="ta" class="text-lg font-semibold text-gold-400">மரச்செக்கு எண்ணெய்</p>
+        <h1 class:list={['mt-2 text-cream-50', lang === 'ta' ? 'text-2xl md:text-3xl lg:text-4xl' : 'text-3xl md:text-4xl lg:text-5xl']}>{t('heroH')}</h1>
+        <p class="mt-3 hidden text-cream-100 sm:block">{t('heroP')}</p>
+        <div class="mt-5 flex flex-wrap items-center gap-3">
           <a href="#oils" class="btn btn-order btn-lg">{t('orderNow')}</a>
           <a href="#process" class="btn border-2 border-cream-50/70 text-cream-50 hover:bg-cream-50/10">{t('howMade')}</a>
         </div>
-        <ul class="mt-8 flex flex-col gap-2 text-cream-100">
-          {[t('fact1', { n: products.length || 4 }), t('fact2'), lowest ? t('fact3', { price: formatPaise(lowest) }) : t('fact3b')].map((t) => (
-            <li class="flex items-center gap-2"><svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0 text-gold-400" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={check} /></svg>{t}</li>
-          ))}
-        </ul>
       </div>
     </div>
-    <div class="grain-rule opacity-60" role="presentation"></div>
+    {[
+      { href: '#choose', img: 'peanuts-board', title: t('guideH') },
+      { href: '#bulk', img: 'coconut-slate', title: t('bulkH') },
+    ].map((b) => (
+      <a href={b.href} class="relative flex min-h-40 items-end overflow-hidden rounded-(--radius-card) text-cream-50">
+        <img src={`/images/${b.img}.webp`} alt="" width="800" height="533" class="absolute inset-0 h-full w-full object-cover" />
+        <span class="absolute inset-0 bg-gradient-to-t from-wood-950/90 via-wood-950/40 to-transparent"></span>
+        <span class="relative p-4 text-lg font-bold leading-snug md:text-xl">{b.title}</span>
+      </a>
+    ))}
   </section>
 
+  <!-- Quick facts -->
+  <ul class="mx-auto grid max-w-6xl gap-3 px-4 pt-4 sm:grid-cols-3">
+    {[t('fact1', { n: products.length || 4 }), t('fact2'), lowest ? t('fact3', { price: formatPaise(lowest) }) : t('fact3b')].map((f) => (
+      <li class="card flex items-center gap-3 p-4 font-semibold"><svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0 text-caramel-600" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={check} /></svg>{f}</li>
+    ))}
+  </ul>
+
   <!-- Oils -->
-  <section id="oils" class="band-oils scroll-mt-16">
-    <div class="mx-auto max-w-5xl px-4 py-14 md:py-20">
-    <h2 class="max-w-xl text-3xl md:text-4xl">{t('oilsH')}</h2>
-    <p class="mt-3 max-w-prose text-earth-700">{t('oilsP')}</p>
+  <section id="oils" class="mx-auto max-w-6xl scroll-mt-16 px-4 py-12 md:py-16">
+    <h2 class="section-title">{t('oilsH')}</h2>
+    <p class="section-sub">{t('oilsP')}</p>
     {products.length === 0
-      ? <p class="mt-8 rounded-(--radius-press) bg-cream-50 p-6 text-earth-700">{t('noOils')}</p>
-      : <ul class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+      ? <p class="card mt-8 p-6 text-earth-700">{t('noOils')}</p>
+      : <ul class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
           {products.map((p) => <li class="flex"><ProductCard product={p} /></li>)}
         </ul>}
-    </div>
   </section>
 
   <!-- How it is made -->
-  <section id="process" class="band-process scroll-mt-16 border-t-4 border-gold-500 text-cream-100">
-    <div class="mx-auto max-w-5xl px-4 py-14 md:py-20">
-      <h2 class="max-w-lg text-3xl text-cream-50 md:text-4xl">{t('processH')}</h2>
-      <p class="mt-3 max-w-prose text-cream-200">{t('processP')}</p>
-
-      <ul class="mt-8 grid grid-cols-3 gap-2 md:gap-4">
-        {photos.map(([file, label, alt]) => (
-          <li class="relative overflow-hidden rounded-xl ring-1 ring-gold-500/30">
-            <img src={`/images/${file}.webp`} alt={alt} width="1600" height="1067" loading="lazy" class="aspect-[3/4] h-full w-full object-cover" />
-            <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-wood-950/90 to-transparent px-3 pb-2 pt-8 font-display text-base text-cream-50 md:text-xl">{label}</span>
-          </li>
-        ))}
-      </ul>
-      <p class="mt-2 text-sm text-cream-200">{t('seedToOil')} <a href="/credits" class="underline">{t('photoCredits')}</a></p>
-
-      <ol class="mt-10 grid gap-6 md:grid-cols-4">
+  <section id="process" class="mx-auto max-w-6xl scroll-mt-16 px-4">
+    <div class="rounded-(--radius-card) bg-caramel-600 px-5 py-10 text-cream-50 md:px-10">
+      <h2 class="section-title text-cream-50">{t('processH')}</h2>
+      <p class="section-sub text-cream-100">{t('processP')}</p>
+      <ol class="mt-9 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {process.map(([title, text], i) => (
-          <li class="border-t-2 border-gold-500/70 pt-4">
-            <span class="font-display text-2xl text-gold-400" aria-hidden="true">{i + 1}</span>
-            <h3 class="mt-1 text-xl text-cream-50">{title}</h3>
-            <p class="mt-1 text-cream-200">{text}</p>
+          <li class="relative text-center">
+            <span class="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-cream-50/50">
+              <svg viewBox="0 0 24 24" class="h-10 w-10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons[i]} /></svg>
+            </span>
+            {i < process.length - 1 && <svg viewBox="0 0 48 12" class="absolute -right-6 top-9 hidden h-3 w-12 text-gold-400 lg:block" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 6h44M38 1l6 5-6 5" /></svg>}
+            <h3 class="mt-4 text-base text-cream-50">{title}</h3>
+            <p class="mx-auto mt-1 max-w-60 text-sm text-cream-100">{text}</p>
           </li>
         ))}
       </ol>
     </div>
+    <ul class="mt-4 grid grid-cols-3 gap-2 md:gap-4">
+      {photos.map(([file, label, alt]) => (
+        <li class="relative overflow-hidden rounded-(--radius-card)">
+          <img src={`/images/${file}.webp`} alt={alt} width="1600" height="1067" loading="lazy" class="aspect-square w-full object-cover md:aspect-[3/2]" />
+          <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-wood-950/90 to-transparent px-3 pb-2 pt-8 text-sm font-bold text-cream-50 md:text-lg">{label}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-2 text-center text-sm text-earth-500">{t('seedToOil')} <a href="/credits" class="underline">{t('photoCredits')}</a></p>
   </section>
 
   <!-- Slow vs fast -->
-  <section class="band-compare">
-    <div class="mx-auto max-w-5xl px-4 py-14 md:py-20">
-    <h2 class="max-w-lg text-3xl md:text-4xl">{t('compareH')}</h2>
+  <section class="mx-auto max-w-4xl px-4 py-12 md:py-16">
+    <h2 class="section-title">{t('compareH')}</h2>
     <div class="mt-8 grid gap-4 md:grid-cols-2">
-      <div class="rounded-(--radius-press) bg-wood-800 p-6 text-cream-100">
-        <h3 class="text-2xl text-cream-50">{t('woodPressed')}</h3>
+      <div class="card border-2 border-caramel-600 p-6">
+        <h3 class="text-xl">{t('woodPressed')}</h3>
         <ul class="mt-4 space-y-3">
-          {woodPoints.map((t) => (
-            <li class="flex gap-3"><svg viewBox="0 0 24 24" class="mt-1 h-5 w-5 shrink-0 text-gold-400" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={check} /></svg>{t}</li>
+          {woodPoints.map((w) => (
+            <li class="flex gap-3"><svg viewBox="0 0 24 24" class="mt-1 h-5 w-5 shrink-0 text-caramel-600" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={check} /></svg>{w}</li>
           ))}
         </ul>
       </div>
-      <div class="rounded-(--radius-press) bg-cream-50 p-6 ring-1 ring-earth-300/60">
-        <h3 class="text-2xl">{t('fastExtraction')}</h3>
-        <ul class="mt-4 space-y-3 text-earth-700">
-          {fastPoints.map((t) => (
-            <li class="flex gap-3"><svg viewBox="0 0 24 24" class="mt-1 h-5 w-5 shrink-0 text-earth-500" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12" /></svg>{t}</li>
+      <div class="card p-6 text-earth-700">
+        <h3 class="text-xl text-earth-700">{t('fastExtraction')}</h3>
+        <ul class="mt-4 space-y-3">
+          {fastPoints.map((w) => (
+            <li class="flex gap-3"><svg viewBox="0 0 24 24" class="mt-1 h-5 w-5 shrink-0 text-earth-500" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12" /></svg>{w}</li>
           ))}
         </ul>
       </div>
-    </div>
     </div>
   </section>
 
   <!-- Choosing an oil -->
-  <section id="choose" class="band-guide scroll-mt-16">
-    <div class="mx-auto max-w-5xl px-4 py-14 md:py-20">
-      <h2 class="max-w-lg text-3xl md:text-4xl">{t('guideH')}</h2>
-      <ul class="mt-8 divide-y divide-earth-300/60 border-y border-earth-300/60">
-        {products.map((p) => {
-          const g = guide[p.slug];
-          return (
-            <li>
-              <a href={`/products/${p.slug}`} class="grid min-h-16 items-center gap-1 py-4 md:grid-cols-[14rem_12rem_1fr_auto] md:gap-6 md:px-2 hover:bg-cream-50/60">
-                <span><span class="font-display text-xl text-wood-900">{productName(lang, p)}</span>{productAltName(lang, p) && <span lang={lang === 'ta' ? 'en' : 'ta'} class="block text-sm text-earth-500">{productAltName(lang, p)}</span>}</span>
-                <span class="text-earth-700">{g?.taste ?? ''}</span>
-                <span class="text-earth-900">{g?.use ?? productDescription(lang, p)}</span>
-                <span class="font-semibold text-wood-800">{t('fromPrice', { price: formatPaise(Math.min(...p.packs.map((k) => k.pricePaise))) })}</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+  <section id="choose" class="mx-auto max-w-6xl scroll-mt-16 px-4">
+    <h2 class="section-title">{t('guideH')}</h2>
+    <ul class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {products.map((p) => {
+        const g = guide[p.slug];
+        return (
+          <li class="flex">
+            <a href={`/products/${p.slug}`} class="card flex w-full flex-col p-5 hover:border-caramel-600">
+              <span class="text-lg font-bold text-caramel-600">{productName(lang, p)}</span>
+              {productAltName(lang, p) && <span lang={lang === 'ta' ? 'en' : 'ta'} class="text-sm text-earth-500">{productAltName(lang, p)}</span>}
+              <span class="mt-3 text-sm text-earth-700">{g?.taste ?? ''}</span>
+              <span class="mt-2 text-sm text-earth-900">{g?.use ?? productDescription(lang, p)}</span>
+              <span class="mt-auto pt-4 font-bold text-wood-900">{t('fromPrice', { price: formatPaise(Math.min(...p.packs.map((k) => k.pricePaise))) })}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
   </section>
 
   <!-- How to order -->
-  <section class="band-order text-cream-100">
-    <div class="mx-auto grid max-w-5xl gap-10 px-4 py-14 md:grid-cols-[1fr_1.2fr] md:items-center md:py-20">
-      <div class="hidden overflow-hidden rounded-(--radius-press) md:block"><img src="/images/bottle-table.webp" alt={t('bottleAlt')} width="1600" height="2400" loading="lazy" class="aspect-[4/5] h-full w-full object-cover" /></div>
-      <div>
-        <h2 class="text-3xl text-cream-50 md:text-4xl">{t('orderH')}</h2>
-        <ol class="mt-7 space-y-5">
-          {steps.map(([title, text], i) => (
-            <li class="flex gap-4">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-500 font-bold text-wood-950" aria-hidden="true">{i + 1}</span>
-              <div><h3 class="text-xl text-cream-50">{title}</h3><p class="mt-0.5 text-cream-200">{text}</p></div>
-            </li>
-          ))}
-        </ol>
-        <a href="#oils" class="btn btn-order btn-lg mt-8">{t('orderNow')}</a>
-      </div>
+  <section class="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-2 md:items-center md:py-16">
+    <div class="hidden overflow-hidden rounded-(--radius-card) md:block"><img src="/images/bottle-table.webp" alt={t('bottleAlt')} width="1600" height="2400" loading="lazy" class="aspect-square w-full object-cover" /></div>
+    <div>
+      <h2 class="text-2xl md:text-4xl">{t('orderH')}</h2>
+      <ol class="mt-6 space-y-4">
+        {steps.map(([title, text], i) => (
+          <li class="flex gap-4">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-caramel-600 font-bold text-cream-50" aria-hidden="true">{i + 1}</span>
+            <div><h3 class="text-lg text-earth-900">{title}</h3><p class="text-earth-700">{text}</p></div>
+          </li>
+        ))}
+      </ol>
+      <a href="#oils" class="btn btn-order btn-lg mt-7">{t('orderNow')}</a>
     </div>
   </section>
 
   <!-- Bulk -->
-  <section class="band-bulk">
-    <div class="mx-auto max-w-5xl px-4 py-14 md:py-20">
-    <div class="grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
-      <div>
-        <h2 class="text-3xl md:text-4xl">{t('bulkH')}</h2>
-        <p class="mt-3 max-w-prose text-earth-700">{t('bulkP')}</p>
+  <section id="bulk" class="mx-auto max-w-6xl scroll-mt-16 px-4">
+    <div class="grid overflow-hidden rounded-(--radius-card) bg-cream-200 md:grid-cols-2">
+      <div class="p-6 md:p-10">
+        <h2 class="text-2xl md:text-3xl">{t('bulkH')}</h2>
+        <p class="mt-3 text-earth-700">{t('bulkP')}</p>
+        <a href="#oils" class="btn btn-primary btn-lg mt-6">{t('bulkBtn')}</a>
       </div>
-      <a href="#oils" class="btn btn-primary btn-lg">{t('bulkBtn')}</a>
-    </div>
+      <img src="/images/peanuts-board.webp" alt="" width="1600" height="1067" loading="lazy" class="h-56 w-full object-cover md:h-full" />
     </div>
   </section>
 
+  <!-- About -->
+  <section id="about" class="mx-auto max-w-3xl scroll-mt-16 px-4 pt-12 md:pt-16">
+    <h2 class="section-title">{t('aboutH')}</h2>
+    <p class="section-sub">{t('aboutP')}</p>
+  </section>
+
   <!-- FAQ -->
-  <section class="band-faq">
-    <div class="mx-auto max-w-3xl px-4 py-14 md:py-20">
-      <h2 class="text-3xl md:text-4xl">{t('faqH')}</h2>
-      <div class="mt-6 divide-y divide-earth-300/70 border-y border-earth-300/70">
-        {faqs.map(([q, a]) => (
-          <details class="group">
-            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold text-earth-900 [&::-webkit-details-marker]:hidden">
-              {q}
-              <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-            </summary>
-            <p class="pb-4 pr-8 text-earth-700">{a}</p>
-          </details>
-        ))}
-      </div>
+  <section id="faq" class="mx-auto max-w-3xl scroll-mt-16 px-4 py-12 md:py-16">
+    <h2 class="section-title">{t('faqH')}</h2>
+    <div class="mt-8 space-y-3">
+      {faqs.map(([q, a]) => (
+        <details class="group card px-4">
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold text-earth-900 [&::-webkit-details-marker]:hidden">
+            {q}
+            <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0 text-caramel-600 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </summary>
+          <p class="pb-4 pr-8 text-earth-700">{a}</p>
+        </details>
+      ))}
     </div>
   </section>
   <!-- Contact: shown only when real details are filled in src/data/contact.ts -->
   {contact.visible && (
-    <section id="contact" class="band-contact scroll-mt-16 text-cream-100">
-      <div class="mx-auto grid max-w-5xl gap-8 px-4 py-14 md:grid-cols-2 md:py-20">
+    <section id="contact" class="mx-auto max-w-6xl scroll-mt-16 px-4 pb-12">
+      <div class="card grid gap-8 p-6 md:grid-cols-2 md:p-10">
         <div>
-          <h2 class="text-3xl text-cream-50 md:text-4xl">{t('contactH')}</h2>
-          <p class="mt-3 max-w-prose text-cream-200">{t('contactP')}</p>
+          <h2 class="text-2xl md:text-3xl">{t('contactH')}</h2>
+          <p class="mt-3 max-w-prose text-earth-700">{t('contactP')}</p>
           <div class="mt-6 flex flex-wrap gap-3">
-            {contact.phone && <a href={contact.phone.href} class="btn bg-gold-500 text-wood-950 hover:bg-gold-400">{t('callNum', { phone: contact.phone.shown })}</a>}
-            {contact.whatsapp && <a href={contact.whatsapp.href} rel="noopener" class="btn border-2 border-cream-50/70 text-cream-50 hover:bg-cream-50/10">{t('whatsapp')}</a>}
+            {contact.phone && <a href={contact.phone.href} class="btn btn-primary">{t('callNum', { phone: contact.phone.shown })}</a>}
+            {contact.whatsapp && <a href={contact.whatsapp.href} rel="noopener" class="btn btn-quiet">{t('whatsapp')}</a>}
           </div>
         </div>
         <dl class="space-y-5">
           {contact.addressLines.length > 0 && (
             <div>
-              <dt class="font-display text-xl text-gold-400">{t('millAddress')}</dt>
+              <dt class="font-bold text-caramel-600">{t('millAddress')}</dt>
               <dd class="mt-1"><address class="not-italic">{contact.addressLines.map((l) => <span class="block">{l}</span>)}</address>
                 {contact.mapsUrl && <a href={contact.mapsUrl} rel="noopener" class="mt-2 inline-block underline">{t('openMaps')}</a>}</dd>
             </div>
           )}
-          {contact.hours && <div><dt class="font-display text-xl text-gold-400">{t('hours')}</dt><dd class="mt-1">{contact.hours}</dd></div>}
-          {contact.email && <div><dt class="font-display text-xl text-gold-400">{t('email')}</dt><dd class="mt-1"><a href={contact.email.href} class="underline">{contact.email.shown}</a></dd></div>}
+          {contact.hours && <div><dt class="font-bold text-caramel-600">{t('hours')}</dt><dd class="mt-1">{contact.hours}</dd></div>}
+          {contact.email && <div><dt class="font-bold text-caramel-600">{t('email')}</dt><dd class="mt-1"><a href={contact.email.href} class="underline">{contact.email.shown}</a></dd></div>}
         </dl>
       </div>
     </section>
   )}
-  <div id="order-dock" class="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-gold-500/40 bg-wood-950/95 p-3 backdrop-blur md:hidden">
+  <div id="order-dock" class="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-earth-300/50 bg-cream-50/95 p-3 backdrop-blur md:hidden">
     <a id="dock-main" href="#oils" class="btn btn-order flex-1">{t('orderNow')}</a>
-    {contact.phone && <a href={contact.phone.href} class="btn border-2 border-cream-50/60 px-4 text-cream-50" aria-label={t('callAria', { phone: contact.phone.shown })}>{t('call')}</a>}
+    {contact.phone && <a href={contact.phone.href} class="btn btn-quiet px-4" aria-label={t('callAria', { phone: contact.phone.shown })}>{t('call')}</a>}
   </div>
 </Base>
 
@@ -246,20 +281,10 @@ const check = 'M5 12.5l4.5 4.5L19 7.5';
 </script>
 
 <style>
-  /* Alternating light and dark bands. Each photo sits under a tint so text stays readable. */
-  .band-oils { background: linear-gradient(rgb(255 250 239 / 0.82), rgb(249 242 222 / 0.88)), url('/images/sesame-seeds.webp') center / cover; }
-  .band-process { background: linear-gradient(rgb(43 22 8 / 0.84), rgb(43 22 8 / 0.93)), url('/images/hero-mortar.webp') center / cover; }
-  .band-compare { background: linear-gradient(rgb(255 250 239 / 0.84), rgb(249 242 222 / 0.9)), url('/images/peanuts-pile.webp') center / cover; }
-  .band-guide { background: linear-gradient(180deg, var(--color-gold-200), #f1d68a); color: var(--color-earth-900); }
-  .band-order { background: linear-gradient(160deg, rgb(125 53 25 / 0.9), rgb(43 22 8 / 0.95)), url('/images/coconut-slate.webp') center / cover; }
-  .band-bulk { background: linear-gradient(rgb(246 226 168 / 0.88), rgb(238 205 120 / 0.92)), url('/images/peanuts-board.webp') center / cover; }
-  .band-faq { background: linear-gradient(var(--color-cream-200), var(--color-cream-100)); }
-  .band-contact { background: linear-gradient(rgb(43 22 8 / 0.9), rgb(28 14 5 / 0.95)), url('/images/castor-dropper.webp') center / cover; }
+  /* The text side of the banner stays dark for reading; the photo opens up on the right. */
+  .hero-shade { background: linear-gradient(0deg, rgb(28 14 5 / 0.95) 0%, rgb(28 14 5 / 0.82) 55%, rgb(28 14 5 / 0.25) 100%); }
+  @media (min-width: 768px) { .hero-shade { background: linear-gradient(90deg, rgb(28 14 5 / 0.95) 0%, rgb(28 14 5 / 0.82) 48%, rgb(28 14 5 / 0.1) 100%); } }
   /* The one moment of motion: the hero photo settles in once on load. */
-  /* Text side stays dark for reading; the photo opens up on the right. */
-  .hero-shade { background: linear-gradient(180deg, rgb(28 14 5 / 0.82), rgb(28 14 5 / 0.66) 55%, rgb(28 14 5 / 0.8)); }
-  @media (min-width: 768px) { .hero-shade { background: linear-gradient(90deg, rgb(28 14 5 / 0.95) 0%, rgb(28 14 5 / 0.86) 38%, rgb(28 14 5 / 0.35) 72%, rgb(28 14 5 / 0.12) 100%); } }
-  .hero h1, .hero p { text-shadow: 0 1px 14px rgb(28 14 5 / 0.55); }
   @media (prefers-reduced-motion: no-preference) { .hero-photo { animation: settle 1.2s ease-out backwards; } }
   @keyframes settle { from { opacity: 0; transform: scale(1.05); } to { opacity: 1; transform: scale(1); } }
 </style>

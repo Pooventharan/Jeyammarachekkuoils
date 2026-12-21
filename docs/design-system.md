@@ -1,5 +1,7 @@
 # Jeyam Marachekku Oils — Design System (Phase 1)
 
+> **Current look (redesign):** caramel `#93581e` headings and buttons, white cards on cream `#fcf8f2`, Inter (Hind Madurai for Tamil). Where the older notes below differ (green values, Young Serif), `src/styles/global.css` is correct.
+
 Tokens live in `src/styles/global.css` (`@theme`). Never use raw hex in components.
 
 ## Concept

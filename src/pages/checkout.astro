@@ -22,7 +22,7 @@ const catalog = JSON.stringify(packs).replace(/</g, '\\u003c');
 
     <div id="flow" hidden>
       <ol class="mt-4 flex gap-2 text-sm" aria-label={t('stepsAria')}>
-        <li id="s1" class="rounded-full bg-wood-800 px-3 py-1 text-cream-50" aria-current="step">{t('step1')}</li>
+        <li id="s1" class="rounded-full bg-caramel-600 px-3 py-1 text-cream-50" aria-current="step">{t('step1')}</li>
         <li id="s2" class="rounded-full bg-cream-200 px-3 py-1 text-earth-700">{t('step2')}</li>
       </ol>
 
@@ -123,8 +123,8 @@ const catalog = JSON.stringify(packs).replace(/</g, '\\u003c');
 
     function step(n: 1 | 2) {
       form.hidden = n === 2; review.hidden = n === 1;
-      $('s1').className = `rounded-full px-3 py-1 ${n === 1 ? 'bg-wood-800 text-cream-50' : 'bg-cream-200 text-earth-700'}`;
-      $('s2').className = `rounded-full px-3 py-1 ${n === 2 ? 'bg-wood-800 text-cream-50' : 'bg-cream-200 text-earth-700'}`;
+      $('s1').className = `rounded-full px-3 py-1 ${n === 1 ? 'bg-caramel-600 text-cream-50' : 'bg-cream-200 text-earth-700'}`;
+      $('s2').className = `rounded-full px-3 py-1 ${n === 2 ? 'bg-caramel-600 text-cream-50' : 'bg-cream-200 text-earth-700'}`;
       $('s1').toggleAttribute('aria-current', n === 1); $('s2').toggleAttribute('aria-current', n === 2);
       window.scrollTo({ top: 0 });
     }
