@@ -11,7 +11,7 @@ const href = `/products/${product.slug}`;
 const selectId = `pack-${product.id}`;
 ---
 <!-- Every card is the same height: square photo, two-line name slot, controls pinned to the bottom. -->
-<article data-quick data-slug={product.slug} data-name={product.name} data-name-ta={product.nameTa ?? undefined} class="flex h-full flex-col overflow-hidden rounded-(--radius-card) bg-cream-50 shadow-warm ring-1 ring-earth-300/40">
+<article data-quick data-slug={product.slug} data-name={product.name} data-name-ta={product.nameTa ?? undefined} class="lift zoom flex h-full flex-col overflow-hidden rounded-(--radius-card) bg-cream-50 shadow-warm ring-1 ring-earth-300/40">
   <a href={href} class="block aspect-square shrink-0 overflow-hidden" tabindex="-1" aria-hidden="true">
     {product.imagePath
       ? <img src={product.imagePath} alt="" width="400" height="400" loading="lazy" class="h-full w-full object-cover" />
@@ -51,7 +51,7 @@ const selectId = `pack-${product.id}`;
     button.addEventListener('click', () => {
       const o = select.selectedOptions[0];
       addItem({ packId: Number(o.value), slug: card.dataset.slug!, name: card.dataset.name!, nameTa: card.dataset.nameTa, label: o.dataset.label!, pricePaise: Number(o.dataset.price) });
-      // Confirm on the button itself so browsing is not interrupted; the cart bar and header badge update too.
+      window.dispatchEvent(new CustomEvent('cart:open'));
       button.textContent = tr(lang, 'added');
       button.setAttribute('aria-label', tr(lang, 'addedAria', { item: `${productName(lang, { name: card.dataset.name!, nameTa: card.dataset.nameTa })} ${o.dataset.labelShown}` }));
       clearTimeout(timer);

@@ -102,3 +102,31 @@
   .btn-danger { background: transparent; color: var(--color-danger); border: 2px solid var(--color-danger); }
   .label { display: block; margin-bottom: 0.25rem; font-weight: 600; font-size: 0.9375rem; }
 }
+
+/* Motion: only transform-type properties and shadow, so nothing reflows. Off for reduced-motion users. */
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: background-color 150ms ease, color 150ms ease, scale 150ms ease; }
+  .btn:active:not([disabled]) { scale: 0.97; }
+  .lift { transition: translate 250ms ease, box-shadow 250ms ease, border-color 250ms ease; }
+  .zoom img { transition: scale 500ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .pop { transition: scale 250ms cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+  .underline-grow { background: linear-gradient(currentColor, currentColor) left calc(100% - 0.5rem) / 0 2px no-repeat; transition: background-size 250ms ease, color 150ms ease; }
+
+  /* Hover effects only where there is a real pointer, so phones never get stuck "hovered". */
+  @media (hover: hover) {
+    .btn:hover:not([disabled], .rounded-none) { scale: 1.03; }
+    .btn:active:not([disabled], .rounded-none) { scale: 0.97; }
+    .lift:hover { translate: 0 -4px; box-shadow: 0 18px 30px -16px rgb(118 67 15 / 0.45); }
+    .zoom:hover img { scale: 1.07; }
+    .group:hover .pop, .pop:hover { scale: 1.09; }
+    .underline-grow:hover { background-size: 100% 2px; }
+  }
+
+  /* Small answers to the visitor's own actions. */
+  #cart-drawer[open] { animation: drawer-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  #cart-drawer[open]::backdrop { animation: fade-in 260ms ease; }
+  details[open] > summary ~ * { animation: drop-in 220ms ease; }
+  @keyframes drawer-in { from { translate: 100% 0; } }
+  @keyframes fade-in { from { opacity: 0; } }
+  @keyframes drop-in { from { opacity: 0; translate: 0 -6px; } }
+}

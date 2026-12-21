@@ -48,6 +48,8 @@ const en = {
   remove: 'Remove {item}',
   // Product card and page
   addToCart: 'Add to cart',
+  add: 'Add',
+  recoH: 'You may also like',
   added: 'Added ✓',
   addedAria: 'Added {item} to your cart',
   packSizeFor: 'Pack size for {name}',
@@ -255,6 +257,8 @@ const ta: Record<Key, string> = {
   increase: '{item} எண்ணிக்கையைக் கூட்டு',
   remove: '{item} நீக்கு',
   addToCart: 'கூடையில் சேர்',
+  add: 'சேர்',
+  recoH: 'இவற்றையும் சேர்க்கலாம்',
   added: 'சேர்க்கப்பட்டது ✓',
   addedAria: '{item} கூடையில் சேர்க்கப்பட்டது',
   packSizeFor: '{name} அளவு',

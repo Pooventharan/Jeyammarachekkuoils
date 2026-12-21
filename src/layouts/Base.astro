@@ -12,6 +12,8 @@ const here = Astro.url.pathname + Astro.url.search;
 const langs = [['ta', 'தமிழ்'], ['en', 'English']] as const;
 const contact = getContact();
 const oils = listProducts();
+// Offered inside the cart drawer. "<" is escaped so catalog text can never close the script tag.
+const suggestions = JSON.stringify(oils.map((p) => ({ slug: p.slug, name: p.name, nameTa: p.nameTa, image: p.imagePath, packs: p.packs.map((k) => ({ id: k.id, label: k.label, pricePaise: k.pricePaise })) }))).replace(/</g, '\\u003c');
 const nav = [['/#oils', t('navShop')], ['/#process', t('navProcess')], ['/#choose', t('navGuide')], ['/#bulk', t('navBulk')], ['/#about', t('navAbout')], ...(contact.visible ? [['/#contact', t('navContact')]] : [])];
 // The floating button would sit on top of the checkout buttons, so it is left off there.
 const showChat = contact.whatsapp && !Astro.url.pathname.startsWith('/checkout') && !Astro.url.pathname.startsWith('/order');
@@ -38,7 +40,7 @@ const showChat = contact.whatsapp && !Astro.url.pathname.startsWith('/checkout')
     <p class="bg-caramel-600 px-4 py-1.5 text-center text-xs font-medium text-cream-50 sm:text-sm">{t('announce')}</p>
     <header class="sticky top-0 z-30 border-b border-earth-300/40 bg-cream-50">
       <div class="mx-auto flex max-w-6xl items-center justify-between gap-1 px-2 py-2 sm:px-4">
-        <details id="menu" class="group lg:hidden">
+        <details id="menu" class="group xl:hidden">
           <summary class="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-(--radius-press) hover:bg-cream-200 [&::-webkit-details-marker]:hidden" aria-label={t('menu')}>
             <svg viewBox="0 0 24 24" class="h-6 w-6 group-open:hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             <svg viewBox="0 0 24 24" class="hidden h-6 w-6 group-open:block" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -47,12 +49,12 @@ const showChat = contact.whatsapp && !Astro.url.pathname.startsWith('/checkout')
             {nav.map(([href, label]) => <a href={href} class="flex min-h-12 items-center border-b border-earth-300/30 font-medium last:border-0">{label}</a>)}
           </nav>
         </details>
-        <a href="/" class="flex min-h-11 min-w-0 flex-1 items-center gap-2 lg:flex-none" aria-label={t('brandAria')}>
+        <a href="/" class="flex min-h-11 min-w-0 flex-1 items-center gap-2 xl:flex-none" aria-label={t('brandAria')}>
           <svg viewBox="0 0 32 32" class="h-8 w-8 shrink-0 sm:h-10 sm:w-10" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#d98e1f"/><circle cx="16" cy="16" r="11" fill="none" stroke="#2b1608" stroke-width="1.2"/><circle cx="16" cy="16" r="7" fill="none" stroke="#2b1608" stroke-width="1.2"/><path d="M16 8c3 4 4.5 6 4.5 8.5a4.5 4.5 0 0 1-9 0C11.5 14 13 12 16 8z" fill="#2b1608"/></svg>
-          <span class="text-[0.8125rem] font-bold leading-tight text-caramel-600 sm:text-lg lg:max-w-44 lg:text-base">{t('brand')}</span>
+          <span class="text-[0.8125rem] font-bold leading-tight text-caramel-600 sm:text-lg xl:max-w-44 xl:text-base">{t('brand')}</span>
         </a>
-        <nav aria-label={t('navAria')} class="hidden items-center lg:flex">
-          {nav.map(([href, label]) => <a href={href} class="flex min-h-11 items-center px-3 text-sm font-medium text-earth-900 hover:text-caramel-600">{label}</a>)}
+        <nav aria-label={t('navAria')} class="hidden items-center xl:flex">
+          {nav.map(([href, label]) => <a href={href} class="flex min-h-11 items-center underline-grow whitespace-nowrap px-2.5 text-sm font-medium text-earth-900 hover:text-caramel-600">{label}</a>)}
         </nav>
         <div class="flex shrink-0 items-center gap-1">
         <button id="cart-open" type="button" class="relative flex min-h-11 min-w-11 items-center justify-center rounded-(--radius-press) hover:bg-cream-200" aria-label={t('openCart')}>
@@ -87,7 +89,7 @@ const showChat = contact.whatsapp && !Astro.url.pathname.startsWith('/checkout')
             {[...nav, ['/#faq', t('faqH')], ['/credits', t('photoCredits')]].map(([href, label]) => <li><a href={href} class="inline-flex min-h-9 items-center hover:text-caramel-600 hover:underline">{label}</a></li>)}
           </ul>
         </div>
-        <a href="/#oils" class="relative block min-h-56 overflow-hidden rounded-(--radius-card) text-cream-50">
+        <a href="/#oils" class="lift zoom relative block min-h-56 overflow-hidden rounded-(--radius-card) text-cream-50">
           <img src="/images/bottle-table.webp" alt="" loading="lazy" width="1600" height="2400" class="absolute inset-0 h-full w-full object-cover" />
           <span class="absolute inset-0 bg-gradient-to-t from-wood-950/90 to-wood-950/10"></span>
           <span class="absolute inset-x-0 bottom-0 block p-4"><span class="block text-lg font-bold">{t('footerCardH')}</span><span class="mt-1 inline-block text-sm underline">{t('seeAllOils')}</span></span>
@@ -97,7 +99,7 @@ const showChat = contact.whatsapp && !Astro.url.pathname.startsWith('/checkout')
     </footer>
 
     {showChat && (
-      <a id="chat" href={contact.whatsapp!.href} rel="noopener" aria-label={t('whatsapp')} class:list={['fixed right-4 z-20 flex h-12 w-12 items-center md:h-14 md:w-14 justify-center rounded-full bg-caramel-600 text-cream-50 shadow-warm', Astro.url.pathname === '/' ? 'bottom-24 md:bottom-5' : 'bottom-5']}>
+      <a id="chat" href={contact.whatsapp!.href} rel="noopener" aria-label={t('whatsapp')} class:list={['pop fixed right-4 z-20 flex h-12 w-12 items-center md:h-14 md:w-14 justify-center rounded-full bg-caramel-600 text-cream-50 shadow-warm', Astro.url.pathname === '/' ? 'bottom-24 md:bottom-5' : 'bottom-5']}>
         <svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4a8.5 8.5 0 1 1 3.2 3.1l-4.5 1.3z"/><path d="M9 8.5c0 3.500 3 6.500 6.500 6.500l1-1.600-2.200-1.100-1 .900c-1.200-.500-2.200-1.500-2.700-2.700l.900-1L10.400 7.300 9 8.500z"/></svg>
       </a>
     )}
@@ -109,8 +111,14 @@ const showChat = contact.whatsapp && !Astro.url.pathname.startsWith('/checkout')
           <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
-      <ul id="cart-lines" class="flex-1 divide-y divide-earth-300/50 overflow-y-auto px-4"></ul>
-      <div id="cart-empty" class="flex-1 px-4 py-10"><p class="text-earth-700">{t('cartEmpty')}</p><a href="/#oils" data-close class="btn btn-primary mt-4">{t('chooseOil')}</a></div>
+      <div class="min-h-0 flex-1 overflow-y-auto">
+      <ul id="cart-lines" class="divide-y divide-earth-300/50 px-4"></ul>
+      <div id="cart-empty" class="px-4 py-8"><p class="text-earth-700">{t('cartEmpty')}</p><a href="/#oils" data-close class="btn btn-primary mt-4">{t('chooseOil')}</a></div>
+      <section id="cart-reco" aria-labelledby="reco-title" class="border-t border-earth-300/50 bg-cream-100 px-4 py-4" hidden>
+        <h3 id="reco-title" class="text-base">{t('recoH')}</h3>
+        <ul id="reco-list" class="mt-3 space-y-3"></ul>
+      </section>
+      </div>
       <div id="cart-foot" class="border-t border-earth-300/60 p-4" hidden>
         <p class="flex items-baseline justify-between"><span>{t('total')}</span><strong id="cart-total" class="font-display text-2xl text-wood-900"></strong></p>
         <a id="cart-checkout" href="/checkout" class="btn btn-order btn-lg mt-3 w-full">{t('checkout')}</a>
@@ -118,8 +126,9 @@ const showChat = contact.whatsapp && !Astro.url.pathname.startsWith('/checkout')
       </div>
     </dialog>
 
+    <script is:inline type="application/json" id="suggestions" set:html={suggestions}></script>
     <script>
-      import { getCart, setQty, cartCount, cartTotal } from '../scripts/cart';
+      import { getCart, addItem, setQty, cartCount, cartTotal } from '../scripts/cart';
       import { formatPaise } from '../lib/format';
       import { tr, toLang, packLabel, productName } from '../i18n';
 
@@ -148,9 +157,55 @@ const showChat = contact.whatsapp && !Astro.url.pathname.startsWith('/checkout')
         return b;
       };
 
+      type Suggestion = { slug: string; name: string; nameTa: string | null; image: string | null; packs: { id: number; label: string; pricePaise: number }[] };
+      const suggestions: Suggestion[] = JSON.parse(document.getElementById('suggestions')!.textContent!);
+      const reco = document.getElementById('cart-reco')!;
+      const recoList = document.getElementById('reco-list')!;
+
+      // Oils that are not in the cart yet, each with a pack-size choice and one-tap add.
+      function renderReco(inCart: Set<string>) {
+        const offer = suggestions.filter((s) => !inCart.has(s.slug) && s.packs.length > 0);
+        reco.hidden = offer.length === 0;
+        recoList.replaceChildren(...offer.map((s) => {
+          const li = document.createElement('li');
+          li.className = 'card flex gap-3 p-2.5';
+          const shown = productName(lang, { name: s.name, nameTa: s.nameTa ?? undefined });
+          if (s.image) {
+            const img = document.createElement('img');
+            img.src = s.image; img.alt = ''; img.width = 72; img.height = 72; img.loading = 'lazy';
+            img.className = 'h-18 w-18 shrink-0 rounded-lg object-cover';
+            li.append(img);
+          }
+          const body = document.createElement('div'); body.className = 'min-w-0 flex-1';
+          const name = document.createElement('p'); name.className = 'text-sm font-semibold leading-snug'; name.textContent = shown;
+          const row = document.createElement('div'); row.className = 'mt-2 flex gap-2';
+          const select = document.createElement('select');
+          select.className = 'field min-h-11 min-w-0 flex-1 px-1 text-xs';
+          select.setAttribute('aria-label', tr(lang, 'packSizeFor', { name: shown }));
+          for (const k of s.packs) select.add(new Option(`${packLabel(lang, k.label)} · ${formatPaise(k.pricePaise)}`, String(k.id)));
+          const add = document.createElement('button');
+          add.type = 'button'; add.className = 'btn btn-primary btn-sm shrink-0 text-sm';
+          add.textContent = tr(lang, 'add');
+          add.setAttribute('aria-label', `${tr(lang, 'addToCart')}: ${shown}`);
+          add.addEventListener('click', () => {
+            const k = s.packs.find((p) => String(p.id) === select.value)!;
+            addItem({ packId: k.id, slug: s.slug, name: s.name, nameTa: s.nameTa ?? undefined, label: k.label, pricePaise: k.pricePaise });
+            // The row just used disappears, so keep keyboard users inside the cart.
+            document.getElementById('cart-close')!.focus();
+          });
+          row.append(select, add);
+          body.append(name, row);
+          li.append(body);
+          return li;
+        }));
+      }
+
+      let shownCount: number | null = null;
       function render() {
         const items = getCart();
         const n = cartCount(items);
+        if (shownCount !== null && n > shownCount && !matchMedia('(prefers-reduced-motion: reduce)').matches) badge.animate([{ scale: 1 }, { scale: 1.6 }, { scale: 1 }], { duration: 360, easing: 'ease-out' });
+        shownCount = n;
         badge.textContent = String(n); badge.hidden = n === 0;
         title.textContent = n > 0 ? tr(lang, 'cartTitleN', { n }) : tr(lang, 'cartTitle');
         lines.replaceChildren();
@@ -178,6 +233,7 @@ const showChat = contact.whatsapp && !Astro.url.pathname.startsWith('/checkout')
         }
         empty.hidden = items.length > 0; foot.hidden = items.length === 0;
         lines.hidden = items.length === 0;
+        renderReco(new Set(items.map((i) => i.slug)));
         total.textContent = formatPaise(cartTotal(items));
         document.getElementById('cart-checkout')!.textContent = tr(lang, 'checkoutTotal', { total: formatPaise(cartTotal(items)) });
       }
