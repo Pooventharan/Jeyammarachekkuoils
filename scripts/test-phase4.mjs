@@ -127,6 +127,23 @@ try {
   ok(prod().is_active === 1, 'product shows in the shop once it has an active pack');
   ok((await (await raw('/')).text()).includes('Mustard Oil'), 'and appears on the storefront');
 
+  await authed(`/api/admin/products/${pid}/packs`, { method: 'POST', body: form({ label: '2 L', price: '600' }) });
+  const spare = d.prepare("select id from pack_sizes where product_id=? and label='2 L'").get(pid).id;
+  await authed(`/api/admin/packs/${spare}`, { method: 'POST', body: form({ _action: 'delete' }) });
+  ok(!d.prepare('select 1 from pack_sizes where id=?').get(spare), 'a pack that was never ordered is deleted');
+  await authed('/api/admin/packs/2', { method: 'POST', body: form({ _action: 'delete' }) });
+  ok(d.prepare('select is_active a from pack_sizes where id=2').get()?.a === 0, 'an ordered pack is taken off sale, not deleted');
+  await authed('/api/admin/packs/2', { method: 'POST', body: form({ label: '1 L', price: '350', sort_order: '1', is_active: '1' }) });
+
+  await authed("/api/admin/products", { method: "POST", body: form({ name: "Temp Oil" }) });
+  const tmp = d.prepare("select id from products where name='Temp Oil'").get().id;
+  await authed(`/api/admin/products/${tmp}/packs`, { method: "POST", body: form({ label: "1 L", price: "10" }) });
+  await authed(`/api/admin/products/${tmp}`, { method: "POST", body: form({ _action: "delete" }) });
+  ok(!d.prepare("select 1 from products where id=?").get(tmp) && !d.prepare("select 1 from pack_sizes where product_id=?").get(tmp), "a never-ordered product and its packs are deleted");
+  const ordered = d.prepare("select product_id p from order_items limit 1").get().p;
+  await authed(`/api/admin/products/${ordered}`, { method: "POST", body: form({ _action: "delete" }) });
+  ok(d.prepare("select is_active a from products where id=?").get(ordered)?.a === 0, "an ordered product is hidden, not deleted");
+
   const png = await sharp({ create: { width: 400, height: 300, channels: 3, background: '#c9962b' } }).png().toBuffer();
   const upload = (blob, name, extra = {}) => { const f = form({ name: 'Mustard Oil', sort_order: '9', is_active: '1', ...extra }); f.append('image', new File([blob], name)); return authed(`/api/admin/products/${pid}`, { method: 'POST', body: f }); };
   await upload(png, 'photo.png');

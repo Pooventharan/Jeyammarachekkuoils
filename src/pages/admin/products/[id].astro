@@ -36,17 +36,18 @@ const rupees = (paise: number) => (paise / 100).toFixed(2).replace(/\.00$/, '');
 
   <section class="mt-8">
     <h2 class="text-2xl">Pack sizes and prices</h2>
-    <p class="mt-1 text-sm text-earth-500">Price changes apply to new orders only. Past orders keep the price they were placed at. Switch a pack off instead of deleting it.</p>
+    <p class="mt-1 text-sm text-earth-500">Price changes apply to new orders only. Past orders keep the price they were placed at. Untick “On sale” to hide a pack for a while, or delete it. A pack that is on a past order is taken off sale instead.</p>
     <ul class="mt-3 space-y-3">
       {p.packs.map((k) => (
         <li class="card p-4">
-          <form method="post" action={`/api/admin/packs/${k.id}`} class="grid gap-3 sm:grid-cols-[1fr_8rem_6rem_auto_auto] sm:items-end">
+          <form method="post" action={`/api/admin/packs/${k.id}`} class="grid gap-3 sm:grid-cols-[1fr_8rem_6rem_auto_auto_auto] sm:items-end">
             <input type="hidden" name="_back" value={back} />
             <div><label class="label" for={`l${k.id}`}>Pack</label><input id={`l${k.id}`} name="label" class="field" maxlength="30" value={k.label} required /></div>
             <div><label class="label" for={`p${k.id}`}>Price (₹)</label><input id={`p${k.id}`} name="price" inputmode="decimal" class="field" value={rupees(k.pricePaise)} required /></div>
             <div><label class="label" for={`o${k.id}`}>Order</label><input id={`o${k.id}`} name="sort_order" type="number" min="0" max="999" class="field" value={k.sortOrder} /></div>
             <label class="flex min-h-12 items-center gap-2"><input type="checkbox" name="is_active" value="1" checked={k.isActive} class="h-5 w-5" /> On sale</label>
             <button class="btn btn-quiet" type="submit">Save</button>
+            <button class="btn btn-danger" type="submit" name="_action" value="delete" formnovalidate data-delete={k.label} aria-label={`Delete the ${k.label} pack`}>Delete</button>
           </form>
         </li>
       ))}
@@ -60,4 +61,9 @@ const rupees = (paise: number) => (paise / 100).toFixed(2).replace(/\.00$/, '');
       <button class="btn btn-primary" type="submit">Add pack</button>
     </form>
   </section>
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('[data-delete]').forEach((b) => b.addEventListener('click', (e) => {
+      if (!confirm(`Delete the ${b.dataset.delete} pack?`)) e.preventDefault();
+    }));
+  </script>
 </Admin>

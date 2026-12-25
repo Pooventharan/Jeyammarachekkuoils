@@ -8,14 +8,19 @@ const flash = takeFlash(Astro.cookies);
 ---
 <Admin title="Products" active="products" flash={flash}>
   <h1 class="text-3xl">Products</h1>
-  <p class="mt-1 text-sm text-earth-500">Products are hidden, not deleted, so past orders always keep their details.</p>
+  <p class="mt-1 text-sm text-earth-500">Delete removes a product for good. A product that is on a past order is hidden from the shop instead, so order history keeps its details.</p>
   <ul class="mt-4 card divide-y divide-earth-300/50">
     {products.map((p) => (
-      <li><a href={`/admin/products/${p.id}`} class="flex min-h-16 items-center gap-3 px-4 py-2 hover:bg-cream-100">
+      <li class="flex flex-wrap items-center justify-end gap-x-3"><a href={`/admin/products/${p.id}`} class="flex min-h-16 min-w-0 flex-1 basis-72 items-center gap-3 px-4 py-2 hover:bg-cream-100">
         {p.imagePath ? <img src={p.imagePath} alt="" width="56" height="56" class="h-14 w-14 shrink-0 rounded object-cover" /> : <span class="h-14 w-14 shrink-0 rounded bg-cream-200" aria-hidden="true"></span>}
         <span class="flex-1"><strong>{p.name}</strong><span class="block text-sm text-earth-700">{p.packs.length === 0 ? 'No pack sizes yet' : p.packs.map((k) => `${k.label} ${formatPaise(k.pricePaise)}${k.isActive ? '' : ' (off)'}`).join(' · ')}</span></span>
         <span class:list={['badge', p.isActive ? 'badge-Confirmed' : 'badge-Cancelled']}>{p.isActive ? 'In shop' : 'Hidden'}</span>
-      </a></li>
+      </a>
+        <form method="post" action={`/api/admin/products/${p.id}`} class="pb-2 pr-4 pt-2">
+          <input type="hidden" name="_back" value="/admin/products" />
+          <button class="btn btn-danger" type="submit" name="_action" value="delete" data-delete={p.name} aria-label={`Delete ${p.name}`}>Delete</button>
+        </form>
+      </li>
     ))}
   </ul>
 
@@ -30,4 +35,9 @@ const flash = takeFlash(Astro.cookies);
       <button class="btn btn-primary" type="submit">Create product</button>
     </form>
   </section>
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('[data-delete]').forEach((b) => b.addEventListener('click', (e) => {
+      if (!confirm(`Delete ${b.dataset.delete}?`)) e.preventDefault();
+    }));
+  </script>
 </Admin>

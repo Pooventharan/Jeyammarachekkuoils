@@ -97,6 +97,21 @@ export async function updateProduct(id: number, fd: FormData) {
   if (imagePath !== cur.image_path) deleteUploaded(cur.image_path);
 }
 
+/** Removes a product and its packs. A product that appears on an order is only hidden, so order history stays intact. */
+export function deleteProduct(id: number): { name: string; kept: boolean } {
+  const db = getDb();
+  const done = db.transaction(() => {
+    const p = db.prepare('SELECT name, image_path FROM products WHERE id = ?').get(id) as { name: string; image_path: string | null } | undefined;
+    if (!p) throw new FormError('Product not found.');
+    const kept = !!db.prepare('SELECT 1 FROM order_items WHERE product_id = ? OR pack_size_id IN (SELECT id FROM pack_sizes WHERE product_id = ?)').get(id, id);
+    if (kept) db.prepare('UPDATE products SET is_active = 0 WHERE id = ?').run(id);
+    else db.prepare('DELETE FROM products WHERE id = ?').run(id); // packs go with it (ON DELETE CASCADE)
+    return { name: p.name, image: p.image_path, kept };
+  })();
+  if (!done.kept) deleteUploaded(done.image);
+  return { name: done.name, kept: done.kept };
+}
+
 export function addPack(productId: number, fd: FormData) {
   const db = getDb();
   if (!db.prepare('SELECT 1 FROM products WHERE id = ?').get(productId)) throw new FormError('Product not found.');
@@ -104,6 +119,25 @@ export function addPack(productId: number, fd: FormData) {
   if (!label) throw new FormError('Enter a pack size label, for example 1 L.');
   try { db.prepare('INSERT INTO pack_sizes (product_id, label, price_paise, is_active, sort_order) VALUES (?,?,?,?,?)').run(productId, label, parseRupees(fd.get('price')), 1, int(fd.get('sort_order') ?? '0', 0, 999, 'Display order')); }
   catch (e: any) { if (String(e?.code).startsWith('SQLITE_CONSTRAINT')) throw new FormError(`This product already has a "${label}" pack.`); throw e; }
+}
+
+/** Removes a pack for good. A pack that appears on an order is only switched off, so order history stays intact. */
+export function deletePack(packId: number): { productId: number; label: string; kept: boolean } {
+  const db = getDb();
+  return db.transaction(() => {
+    const pack = db.prepare('SELECT product_id, label FROM pack_sizes WHERE id = ?').get(packId) as { product_id: number; label: string } | undefined;
+    if (!pack) throw new FormError('Pack size not found.');
+    const kept = !!db.prepare('SELECT 1 FROM order_items WHERE pack_size_id = ?').get(packId);
+    if (kept) db.prepare('UPDATE pack_sizes SET is_active = 0 WHERE id = ?').run(packId);
+    else db.prepare('DELETE FROM pack_sizes WHERE id = ?').run(packId);
+    hideIfNoPacks(db, pack.product_id);
+    return { productId: pack.product_id, label: pack.label, kept };
+  })();
+}
+
+/** A product with no active packs can't be sold, so take it out of the shop automatically. */
+function hideIfNoPacks(db: Database.Database, productId: number) {
+  if (!db.prepare('SELECT 1 FROM pack_sizes WHERE product_id = ? AND is_active = 1').get(productId)) db.prepare('UPDATE products SET is_active = 0 WHERE id = ?').run(productId);
 }
 
 export function updatePack(packId: number, fd: FormData): number {
@@ -115,8 +149,7 @@ export function updatePack(packId: number, fd: FormData): number {
   const price = parseRupees(fd.get('price')), active = fd.get('is_active') === '1' ? 1 : 0;
   try { db.prepare('UPDATE pack_sizes SET label=?, price_paise=?, is_active=?, sort_order=? WHERE id=?').run(label, price, active, int(fd.get('sort_order') ?? '0', 0, 999, 'Display order'), packId); }
   catch (e: any) { if (String(e?.code).startsWith('SQLITE_CONSTRAINT')) throw new FormError(`This product already has a "${label}" pack.`); throw e; }
-  // A product with no active packs can't be sold, so take it out of the shop automatically.
-  if (!db.prepare('SELECT 1 FROM pack_sizes WHERE product_id = ? AND is_active = 1').get(pack.product_id)) db.prepare('UPDATE products SET is_active = 0 WHERE id = ?').run(pack.product_id);
+  hideIfNoPacks(db, pack.product_id);
   return pack.product_id;
 }
 
